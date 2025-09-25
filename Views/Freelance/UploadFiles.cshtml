@@ -1,0 +1,75 @@
+﻿@{
+    Layout = "~/Views/Shared/FreelanceLayout.cshtml";
+    int Id = ViewBag.orderid ?? 0;
+}
+
+<form id="uploadForm" asp-action="UploadFiles" asp-controller="Freelance" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="Id" value="@Id" />
+
+    <div class="mb-3">
+        <label for="rarZipFile" class="form-label fw-bold text-primary">Upload RAR/ZIP File</label>
+        <input class="form-control border-primary" type="file" id="rarZipFile" name="RarZipFile" accept=".rar,.zip" required>
+        <div class="form-text text-danger" id="rarZipError" style="display:none;">Only RAR or ZIP files are allowed.</div>
+    </div>
+
+    <div class="mb-3">
+        <label for="videoFile" class="form-label fw-bold text-primary">Upload MP4 Video</label>
+        <input class="form-control border-primary" type="file" id="videoFile" name="VideoFile" accept="video/mp4" required>
+        <div class="form-text text-danger" id="videoError" style="display:none;">Only MP4 videos are allowed.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Upload Files</button>
+</form>
+
+<style>
+    /* Primary blue theme customization */
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13,110,253,.25);
+    }
+
+    .btn-primary {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+</style>
+
+<script>
+    document.getElementById('uploadForm').addEventListener('submit', function (e) {
+        let isValid = true;
+
+        const rarZipInput = document.getElementById('rarZipFile');
+        const rarZipError = document.getElementById('rarZipError');
+        const rarZipFile = rarZipInput.files[0];
+        if (rarZipFile) {
+            const rarZipAllowed = ['application/x-rar-compressed', 'application/zip', 'application/octet-stream'];
+            if (!rarZipAllowed.includes(rarZipFile.type) && !rarZipFile.name.endsWith('.rar') && !rarZipFile.name.endsWith('.zip')) {
+                rarZipError.style.display = 'block';
+                isValid = false;
+            } else {
+                rarZipError.style.display = 'none';
+            }
+        }
+
+        const videoInput = document.getElementById('videoFile');
+        const videoError = document.getElementById('videoError');
+        const videoFile = videoInput.files[0];
+        if (videoFile) {
+            if (videoFile.type !== 'video/mp4' && !videoFile.name.endsWith('.mp4')) {
+                videoError.style.display = 'block';
+                isValid = false;
+            } else {
+                videoError.style.display = 'none';
+            }
+        }
+
+        if (!isValid) {
+            e.preventDefault(); // stop form submission
+        }
+    });
+</script>

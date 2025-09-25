@@ -1,0 +1,251 @@
+﻿@model Vision_2025__GigHire_.Models.Job_Owner.Job_Posting
+
+@{
+    Layout = "~/Views/Shared/JobLayout.cshtml";
+    ViewData["Title"] = "Create Job Posting";
+    var heading = "Create Job";
+    var action = "Job_Posting";
+}
+
+<div class="main-content-placeholder">
+    <div class="container-fluid">
+        <h3 class="mb-4">@heading</h3>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="row g-0">
+                    <div class="col-md-12">
+                        <div class="p-4">
+                            <form asp-action="@action" asp-controller="JobAdmin" method="post">
+                                <input asp-for="Company_Id" type="hidden" />
+
+                                <!-- Title & Salary -->
+                                <div class="row mb-5">
+                                    <div class="col-md-8">
+                                        <label asp-for="Title" class="form-label"></label>
+                                        <input asp-for="Title" class="form-control" />
+                                        <span asp-validation-for="Title" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="Salary" class="form-label"></label>
+                                        <input asp-for="Salary" class="form-control" />
+                                        <span asp-validation-for="Salary" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-5">
+                                    <label asp-for="Description" class="form-label"></label>
+                                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                </div>
+
+                                <!-- Location & Job Type -->
+                                <div class="row mb-5">
+                                    <div class="col-md-6">
+                                        <label asp-for="Address" class="form-label"></label>
+                                        <input asp-for="Address" placeholder="( Optioanl )" class="form-control" />
+                                        <span asp-validation-for="Address" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="JobType" class="form-label"></label>
+                                        <select asp-for="JobType" class="form-select">
+                                            <option value="">-- Select Job Type --</option>
+                                            <option>Full-Time</option>
+                                            <option>Part-Time</option>
+                                            <option>Remote</option>
+                                            <option>Internship</option>
+                                        </select>
+                                        <span asp-validation-for="JobType" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+
+                                <!-- Contact, Email -->
+                                <div class="row mb-5">
+                                    <div class="col-md-6">
+                                        <label asp-for="Contact" class="form-label"></label>
+                                        <input asp-for="Contact" placeholder="( Optioanl )" class="form-control" />
+                                        <span asp-validation-for="Contact" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="Email" class="form-label"></label>
+                                        <input asp-for="Email" type="email" placeholder="( Optioanl )" class="form-control" />
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Gender & Job Dates -->
+                                <div class="row mb-5">
+                                    <div class="col-md-4">
+                                        <label asp-for="Gender" class="form-label"></label>
+                                        <select asp-for="Gender" class="form-select">
+                                            <option value="both">Both</option>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                        </select>
+                                        <span asp-validation-for="Gender" class="text-danger"></span>
+                                    </div>
+                                        <!-- Applying Last Date -->
+                                        <div class="col-md-4">
+                                            <label asp-for="ApplyingLastDate" class="form-label"></label>
+                                            <input asp-for="ApplyingLastDate" type="date" class="form-control"
+                                                   id="ApplyingLastDate" />
+                                            <span asp-validation-for="ApplyingLastDate" class="text-danger"></span>
+                                        </div>
+
+                                        <!-- Job Expiry Date -->
+                                        <div class="col-md-4">
+                                            <label asp-for="JobExpiryDate" class="form-label"></label>
+                                            <input asp-for="JobExpiryDate" type="date" class="form-control"
+                                                   id="JobExpiryDate" />
+                                            <span asp-validation-for="JobExpiryDate" class="text-danger"></span>
+                                        </div>
+                                    </div>
+
+                                <div class="row mb-5">
+                                   
+                                    <div class="col-md-6">
+                                        <label asp-for="Country" class="form-label"></label>
+                                        <select asp-for="Country" id="Country" class="form-select">
+                                            <option value="">Select Country</option>
+                                        </select>
+                                        <span asp-validation-for="Country" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="City" class="form-label">City</label>
+                                        <select asp-for="City" id="City" class="form-select">
+                                            <option value="">Select City</option>
+                                        </select>
+                                        <span asp-validation-for="City" class="text-danger"></span>
+                                    </div>
+                                
+                                </div>
+                                <div class="row mb-5">
+                                    <div class="col-md-7">
+                                        <label class="form-label">Required Responsibilites</label>
+                                        <div id="resContainer">
+                                            <input type="text" name="responsibility" class="form-control mb-2" placeholder="Enter Responsibility" />
+                                        </div>
+                                        <button type="button" id="addresBtn" class="btn btn-primary">
+                                            + Add More Responsibility
+                                        </button>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label">Required Skills</label>
+                                        <div id="keywordContainer">
+                                            <input type="text" name="keyword" class="form-control mb-2" placeholder="Enter Skill" />
+                                        </div>
+                                        <button type="button" id="addKeywordBtn" class="btn btn-primary">
+                                            + Add More Skills
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Submit -->
+                                <div class="text-end mt-4">
+                                    <button type="submit" class="btn btn-primary">Post Job</button>
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const applyDateInput = document.getElementById("ApplyingLastDate");
+        const expiryDateInput = document.getElementById("JobExpiryDate");
+
+        const today = new Date();
+        const todayStr = today.toISOString().split("T")[0];
+        applyDateInput.min = todayStr;
+        expiryDateInput.min = todayStr;
+
+        applyDateInput.addEventListener("change", function () {
+            const applyDate = new Date(this.value);
+            if (isNaN(applyDate.getTime())) return;
+
+            // Set Expiry Date min = Applying + 1 day
+            applyDate.setDate(applyDate.getDate() + 1);
+            const expiryMin = applyDate.toISOString().split("T")[0];
+            expiryDateInput.min = expiryMin;
+
+            // Reset expiry if it's before new min
+            if (expiryDateInput.value && expiryDateInput.value < expiryMin) {
+                expiryDateInput.value = "";
+            }
+        });
+    });
+
+        const countrySelect = document.getElementById("Country");
+    const citySelect = document.getElementById("City");
+
+    // Load countries
+    fetch("https://countriesnow.space/api/v0.1/countries/positions")
+        .then(res => res.json())
+        .then(data => {
+            data.data.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.name;
+                opt.textContent = c.name;
+                countrySelect.appendChild(opt);
+            });
+        });
+
+    // On country change
+    countrySelect.addEventListener("change", () => {
+        const selectedCountry = countrySelect.value;
+        citySelect.innerHTML = '<option value="">Loading...</option>';
+
+        fetch("https://countriesnow.space/api/v0.1/countries/cities", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ country: selectedCountry })
+        })
+            .then(res => res.json())
+            .then(result => {
+                citySelect.innerHTML = '<option value="">Select City</option>';
+
+                // If Pakistan is selected, add Karachi manually (on top)
+                if (selectedCountry.toLowerCase() === "pakistan") {
+                    const karachiOption = document.createElement("option");
+                    karachiOption.value = "Karachi";
+                    karachiOption.textContent = "Karachi";
+                    citySelect.appendChild(karachiOption);
+                }
+
+                // Add rest of the cities from API
+                result.data.forEach(city => {
+                    // Skip duplicate Karachi if already added manually
+                    if (!(selectedCountry.toLowerCase() === "pakistan" && city.toLowerCase() === "karachi")) {
+                        const opt = document.createElement("option");
+                        opt.value = city;
+                        opt.textContent = city;
+                        citySelect.appendChild(opt);
+                    }
+                });
+            });
+    });
+    document.getElementById("addresBtn").addEventListener("click", function () {
+        const container = document.getElementById("resContainer");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.name = "responsibility";
+        input.placeholder = "Enter Responsibility";
+        input.className = "form-control mb-2";
+        container.appendChild(input);
+    });
+    document.getElementById("addKeywordBtn").addEventListener("click", function () {
+        const container = document.getElementById("keywordContainer");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.name = "keyword";
+        input.placeholder = "Enter Skill";
+        input.className = "form-control mb-2";
+        container.appendChild(input);
+    });
+</script>

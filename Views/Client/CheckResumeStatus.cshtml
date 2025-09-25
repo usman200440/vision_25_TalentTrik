@@ -1,0 +1,55 @@
+﻿@{
+    ViewBag.Title = "Resume Preview";
+    var status = ViewBag.Status as string;
+    var previewUrl = ViewBag.PreviewUrl as string;
+    var downloadUrl = ViewBag.DownloadUrl as string;
+    var fallbackDownloadUrl = ViewBag.FallbackDownloadUrl as string;
+    var documentId = ViewBag.DocumentId as string;
+
+    if (!string.IsNullOrEmpty(previewUrl) && !previewUrl.Contains("#"))
+    {
+        previewUrl += "#zoom=page-fit";
+    }
+
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+<link href="~/resume/resume.css" rel="stylesheet" />
+<section class="section hero">
+    <div class="resume-preview-wrapper container">
+    <div class="page-header ">
+        <h1>Resume Preview</h1>
+        <p>Please review your resume below. You can download it once it's ready.</p>
+    </div>
+
+    <div class="iframe-wrapper">
+        <iframe src="@previewUrl"></iframe>
+    </div>
+
+    <div style="text-align:center;">
+        @if (!string.IsNullOrEmpty(fallbackDownloadUrl))
+        {
+            <a href="@fallbackDownloadUrl" class="btn btn-download" target="_blank" download>
+                Download from Preview
+            </a>
+        }
+        else
+        {
+            <div class="alert">
+                <strong>Your resume is being finalized.</strong><br />
+                Please refresh this page after a few seconds.
+            </div>
+
+            <form method="get" asp-action="CheckResumeStatus" asp-controller="Home" class="refresh-form">
+                <input type="hidden" name="id" value="@documentId" />
+                <button type="submit" class="btn btn-outline">Manual Refresh</button>
+            </form>
+        }
+    </div>
+</div>
+
+    <p style="text-align:center; color:#6c7a89; font-size:16px; margin-top:20px;">
+        Your resume is professionally generated below — make sure everything looks perfect before downloading.
+    </p>
+
+</section>

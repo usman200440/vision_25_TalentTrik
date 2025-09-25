@@ -1,0 +1,164 @@
+﻿@model Vision_2025__GigHire_.Models.Job_Owner.Job_Profile
+
+@{
+    Layout = "~/Views/Shared/JobLayout.cshtml";
+    var data = TempData["null_check"];
+    var imageSrc = !string.IsNullOrEmpty(Model.CompanyLogo)
+       ? Model.CompanyLogo
+       : "https://placehold.co/100x100/e9f0fe/0d6efd?text=Logo";
+
+    var action = "Index";
+    var heading = "Create Profile";
+    if (data == null)
+    {
+
+    }
+    else
+    {
+        action = "edit_profile";
+        imageSrc = Url.Content("~/company_logos/" + Model.CompanyLogo);
+        heading = "Edit Profile";
+    }
+
+
+}
+
+<div class="main-content-placeholder">
+    <div class="container-fluid">
+        <h3 class="mb-4">@heading</h3>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="row g-0">
+                    <div class="col-md-12">
+                        <div class="p-4">
+
+                            <form asp-action="@action" asp-controller="JobAdmin" method="post" enctype="multipart/form-data">
+                                <input asp-for="id" type="hidden"/>
+                                <!-- Profile Picture Section -->
+                                <div class="d-flex align-items-center mb-4">
+                                    <div class="position-relative me-4">
+                                        <img id="logoPreview"
+                                             src="@imageSrc"
+                                             alt="Profile Picture"
+                                             class="img-fluid rounded-circle border"
+                                             style="width:100px;height:100px;object-fit:cover; cursor:pointer;"
+                                             onclick="document.getElementById('CompanyLogo').click();" />
+                                        <input type="file" id="CompanyLogo" name="CompanyLogo" accept="image/*" onchange="previewLogo()" style="display: none;" />
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">Company Logo</h5>
+                                        <small class="text-muted">TalentTrik</small>
+                                    </div>
+                                </div>
+
+                                <!-- Form Fields -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="CompanyName" class="form-label"></label>
+                                        <input asp-for="CompanyName" class="form-control" />
+                                        <span asp-validation-for="CompanyName" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="Email" class="form-label"></label>
+                                        <input asp-for="Email" type="email" class="form-control" />
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="Contact" class="form-label"></label>
+                                        <input asp-for="Contact" class="form-control" />
+                                        <span asp-validation-for="Contact" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="FieldName" class="form-label"></label>
+                                        <select asp-for="FieldName" class="form-select" id="FieldName">
+                                            <option value="">Loading...</option>
+                                        </select>
+                                        <span asp-validation-for="FieldName" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Address" class="form-label"></label>
+                                    <input asp-for="Address" class="form-control" />
+                                    <span asp-validation-for="Address" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Website_Link" class="form-label"></label>
+                                    <input asp-for="Website_Link" class="form-control" placeholder="(Optional)" />
+                                    <span asp-validation-for="Website_Link" class="text-danger"></span>
+                                </div>
+                                <br />
+                                <div class="text-end">
+                                @{
+                                    if(data != null)
+                                    {
+                                        <button type="submit" class="btn btn-success">Save changes</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-primary">Create Profile</button>
+                                    }
+                                }
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            loadFieldNames();
+        });
+
+        function loadFieldNames() {
+            const dropdown = document.getElementById('FieldName');
+            dropdown.innerHTML = `<option value="">Loading...</option>`;
+
+            fetch('/data/fields.json')
+                .then(res => res.json())
+                .then(data => {
+                    dropdown.innerHTML = `<option value="">-- Select Field --</option>`;
+                    data.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item;
+                        opt.textContent = item;
+                        if (item === "@Model.FieldName") {
+                            opt.selected = true;
+                        }
+                        dropdown.appendChild(opt);
+                    });
+                })
+                .catch(err => {
+                    console.error(err);
+                    dropdown.innerHTML = `<option value="">Failed to load</option>`;
+                });
+        }
+
+        function previewLogo() {
+            const input = document.getElementById('CompanyLogo');
+            const preview = document.getElementById('logoPreview');
+            if (!input || !preview) return;
+
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+

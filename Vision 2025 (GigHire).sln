@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35122.118
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Vision 2025 (GigHire)", "Vision 2025 (GigHire).csproj", "{DF30AADA-BC2F-461F-80DF-7CEF67F4E1A8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DF30AADA-BC2F-461F-80DF-7CEF67F4E1A8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF30AADA-BC2F-461F-80DF-7CEF67F4E1A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF30AADA-BC2F-461F-80DF-7CEF67F4E1A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF30AADA-BC2F-461F-80DF-7CEF67F4E1A8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {324435E9-F79B-45EF-AA8A-949E30CA3DA9}
+	EndGlobalSection
+EndGlobal

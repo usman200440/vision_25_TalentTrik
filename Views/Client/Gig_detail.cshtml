@@ -1,0 +1,209 @@
+﻿@model Vision_2025__GigHire_.Models.Freelance_Owner.Gig
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+<link href="~/Freelance_Assets/styles.css" rel="stylesheet" />
+
+<section class="hero section">
+    <div class="container">
+        <div class="gig-detail-layout">
+            <!-- Left Column - Main Content -->
+            <div class="gig-main-content">
+                <!-- Seller Profile -->
+                <div class="seller-profile">
+                    <img src="~/auth/uploads/@Model.User.profile_image" alt="@Model.User.username" class="seller-photo">
+                    <div class="seller-details">
+                        <h3>@Model.User.username</h3>
+                        <div class="seller-stats">
+                            <div class="rating">@Model.User.email</div>
+                            <div class="member-since">Gig Created at: @Model.CreatedAt</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#contactSellerModal">
+                        Contact Seller
+                    </button>
+                </div>
+
+                <!-- Image Gallery Slider -->
+                <div class="gig-gallery">
+                    <div class="gallery-slider-container">
+                        <div class="gallery-slider" id="gallerySlider">
+                            @{
+                                int index = 0;
+                            }
+                            @foreach (var img in Model.GigImages)
+                            {
+                                <div class="gallery-slide @(index == 0 ? "active" : "")">
+                                    <img src="@Url.Content(img.ImageUrl)" alt="@img.ImageUrl">
+                                </div>
+                                index++;
+                            }
+                        </div>
+                        <button class="gallery-btn prev" onclick="moveGallery(-1)">‹</button>
+                        <button class="gallery-btn next" onclick="moveGallery(1)">›</button>
+                    </div>
+
+                    <div class="gallery-thumbs">
+                        @{
+                            int index2 = 0;
+                        }
+                        @foreach (var img in Model.GigImages)
+                        {
+                            <img src="@Url.Content(img.ImageUrl)" alt="@img.ImageUrl" class="thumb @(index2 == 0 ? "active" : "")" onclick="goToGallerySlide(@index2)">
+                            index2++;
+                        }
+                    </div>
+                </div>
+
+                <h1 class="gig-title">@Model.Title</h1>
+
+                <!-- Gig Description -->
+                <div class="gig-description">
+                    <h2>About This Gig</h2>
+                    <p>@Model.Description</p>
+                    <div class="faq-section">
+                        <h2 class="mt-4">FAQ</h2>
+                        @foreach (var f in Model.faqs)
+                        {
+                            <div class="faq-item">
+                                <button class="faq-question" onclick="toggleFAQ(this)">
+                                    @f.Questing
+                                    <span class="arrow">+</span>
+                                </button>
+                                <div class="faq-answer">
+                                    <ul><li>@f.Answer</li></ul>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="reviews-section">
+                    <h2>Reviews (@Model.Orders.Count)</h2>
+                    @if (Model.Orders.Any())
+                    {
+                        foreach (var r in Model.Orders)
+                        {
+                            <div class="review-item">
+                                <div class="reviewer-info">
+                                    <img src="~/auth/uploads/@r.User.profile_image" alt="@r.User.username" class="reviewer-avatar">
+                                    <div>
+                                        <h4>@r.User.username</h4>
+                                        <span class="review-date">@r.OrderDate</span>
+                                    </div>
+                                </div>
+                                <p class="review-text">@r.review</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="review-item">
+                            <div class="reviewer-info"><h4>TalentTrik</h4></div>
+                            <p class="review-text">No Review Found</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Right Column - Pricing -->
+            <div class="gig-sidebar">
+                <div class="pricing-card">
+                    <div class="package-tabs">
+                        <button class="tab-btn active" onclick="showPackage('Basic')">Basic</button>
+                        <button class="tab-btn" onclick="showPackage('Standard')">Standard</button>
+                        <button class="tab-btn" onclick="showPackage('Premium')">Premium</button>
+                    </div>
+
+                    @foreach (var p in Model.Packages)
+                    {
+                        <div class="package @p.PackageName">
+                            <div class="package-header">
+                                <h3>@p.PackageName Package</h3>
+                                <div class="price">$@p.Price</div>
+                            </div>
+                            <p class="package-description">@p.Features</p>
+                            <button class="btn btn-primary btn-full pay-btn"
+                                    data-price="@p.Price"
+                                    data-gigid="@p.PackageId">
+                                Continue ($@p.Price)
+                            </button>
+                        </div>
+                    }
+
+                    <div class="contact-section">
+                        <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#contactSellerModal">
+                            Contact Seller
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal -->
+<div class="modal fade" id="contactSellerModal" tabindex="-1" aria-labelledby="contactSellerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="contactSellerModalLabel">Send a Message</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-action="f_msg" asp-controller="Client" method="post">
+                <div class="modal-body">
+                    <textarea class="form-control" name="msg" rows="5" placeholder="Type your message..." required></textarea>
+                    <input type="hidden" name="f_id" value="@Model.User.Id" />
+                    <input type="hidden" name="g_id" value="@Model.GigId" />
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Send</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Stripe Integration -->
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var stripe = Stripe("@ViewBag.PublishableKey");
+
+        document.querySelectorAll(".pay-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                const pay = parseFloat(this.dataset.price);
+                console.log(pay); // 500 number me milega
+
+                const gigId = this.getAttribute("data-gigid");
+
+                console.log("Price:", pay, "GigID:", gigId); // Debugging
+
+                fetch(`/Client/custompay?payment=${pay}&id=${gigId}`, {
+                    method: "POST"
+                })
+                    .then(res => res.json())
+                    .then(session => {
+                        if (session.error) {
+                            alert("❌ " + session.error);
+                        } else {
+                            stripe.redirectToCheckout({ sessionId: session.id });
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert("Something went wrong!");
+                    });
+            });
+        });
+    });
+</script>
+
+
+<script src="~/Freelance_Assets/script.js"></script>

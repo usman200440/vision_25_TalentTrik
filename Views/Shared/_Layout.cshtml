@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from brandio.io/envato/iofrm/html/login1.html by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 17 Jun 2025 10:52:31 GMT -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalentTrik</title>
+    <link rel="stylesheet" type="text/css" href="~/auth/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="~/auth/css/fontawesome-all.min.css">
+    <link rel="stylesheet" type="text/css" href="~/auth/css/iofrm-style.css">
+    <link rel="stylesheet" type="text/css" href="~/auth/css/iofrm-theme1.css">
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="~/webImages/icon2.png" />
+    <!-- Font Awesome 6 Free CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-RXf+QSDCUQs6f0em5JjM+WyC2CkBx0y6A8KxBuS2RBxqnh8tHJh3A9GQq6TxENkxScYMHtZmFjR4eb+KXYb8Rg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+</head>
+<body>
+    @{
+        string message = null;
+        string cssClass = "";
+
+        var successMsg = Context.Request.Cookies["success-msg"];
+        var errorMsg = Context.Request.Cookies["error-msg"];
+        var infoMsg = Context.Request.Cookies["info-msg"];
+
+        if (!string.IsNullOrEmpty(successMsg))
+        {
+            message = successMsg;
+            cssClass = "bg-success";
+        }
+        else if (!string.IsNullOrEmpty(errorMsg))
+        {
+            message = errorMsg;
+            cssClass = "bg-danger";
+        }
+        else if (!string.IsNullOrEmpty(infoMsg))
+        {
+            message = infoMsg;
+            cssClass = "bg-info";
+        }
+
+        if (!string.IsNullOrEmpty(message))
+        {
+            <div id="message" class="fixed-msg @cssClass">
+                <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                @message
+            </div>
+        }
+    }
+
+    <div class="form-body">
+        <div class="website-logo">
+            <a href="index.html">
+                <div>
+                    <img id="main-logo" class="logo-size web-logo-size" src="@Url.Content("~/webImages/logo1.png")" alt="Logo">
+                </div>
+            </a>
+        </div>
+        <div class="iofrm-layout">
+            <div class="img-holder">
+                <div class="bg"></div>
+                <div class="info-holder">
+                </div>
+            </div>
+            <div class="form-holder">
+                 <img id="main-logo" class="logo-size mbl-logo-size" src="@Url.Content("~/webImages/logo2.png")" alt="Logo">
+                <div class="form-content" style="background: linear-gradient(135deg, #0a0f7c, #0d47a1, #1e3a8a) !important;">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/auth/js/jquery.min.js"></script>
+    <script src="~/auth/js/popper.min.js"></script>
+    <script src="~/auth/js/bootstrap.bundle.min.js"></script>
+    <script src="~/auth/js/main.js"></script>
+</body>
+<script>
+    const msg = document.getElementById('message');
+    const closeBtn = document.querySelector('.fixed-msg .close-btn');
+
+    // Fade out manually on close click
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            msg.style.animation = 'slideDownFade 0.5s forwards';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 500);
+        });
+    }
+
+    // Auto hide after 4 seconds
+    if (msg) {
+        setTimeout(() => {
+            msg.style.animation = 'slideDownFade 0.5s forwards';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 500);
+        }, 4000);
+    }
+</script>
+
+<script src="~/js/site.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+<!-- Mirrored from brandio.io/envato/iofrm/html/login1.html by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 17 Jun 2025 10:52:33 GMT -->
+</html>

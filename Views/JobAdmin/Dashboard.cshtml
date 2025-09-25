@@ -1,0 +1,99 @@
+﻿@{
+    Layout = "~/Views/Shared/JobLayout.cshtml";
+
+    int shortlisted = (int)ViewData["Shortlisted"];
+    int pending = (int)ViewData["Pending"];
+    int rejected = (int)ViewData["Rejected"];
+    int expired = (int)ViewData["Expired"];
+    int active = (int)ViewData["Active"];
+    int deleted = (int)ViewData["Deleted"];
+}
+
+<div class="main-content-placeholder">
+    <div class="container-fluid py-4">
+            <!-- 🔹 Dashboard Heading -->
+            <h2 class="text-center fw-bold mb-5 text-primary">Dashboard Overview</h2>
+
+            <!-- 🔹 Job Post Stats -->
+            <div class="row text-center mb-5 gy-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card shadow border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary fw-bold">Active Jobs</h5>
+                            <h2 class="fw-bold text-dark">@active</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card shadow border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning fw-bold">Expired Jobs</h5>
+                            <h2 class="fw-bold text-dark">@expired</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card shadow border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-danger fw-bold">Deleted Jobs</h5>
+                            <h2 class="fw-bold text-dark">@deleted</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🔹 Applicants Status Chart -->
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary">
+                    <h5 class="card-title text-center fw-bold text-white my-2">Applicants Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="applicantsChart" style="max-height: 400px;"></canvas>
+                </div>
+            </div>
+        </div>
+</div>
+
+<!-- 🔹 Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('applicantsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Shortlisted', 'Pending', 'Rejected'],
+            datasets: [{
+                label: 'Number of Applicants',
+                data: [@shortlisted, @pending, @rejected],
+                backgroundColor: [
+                    'rgba(0, 123, 255, 0.8)',  // Blue
+                    'rgba(255, 193, 7, 0.8)',  // Yellow
+                    'rgba(220, 53, 69, 0.8)'   // Red
+                ],
+                borderColor: ['#007bff', '#ffc107', '#dc3545'],
+                borderWidth: 1,
+                borderRadius: 8,
+                barPercentage: 0.5,
+                categoryPercentage: 0.5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: true }
+            },
+            scales: {
+                x: {
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 },
+                    grid: { color: '#e9ecef' }
+                }
+            }
+        }
+    });
+</script>

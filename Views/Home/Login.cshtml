@@ -1,0 +1,41 @@
+﻿<div class="form-items">
+    <h3>Login in Talent Trick</h3>
+    <br />
+    <div class="page-links">
+        <a asp-action="Login" asp-controller="Home" class="active">Login</a>
+        <a asp-action="Register" asp-controller="Home">Register</a>
+    </div>
+
+    <form method="post" asp-action="Login" asp-controller="Home">
+        <input class="form-control" type="text" name="username" placeholder="E-mail Address" required />
+        <input class="form-control" type="password" name="password" placeholder="Password" required />
+        <input type="hidden" name="role" id="role-input" />
+
+        <div class="form-button">
+            <div class="login-options">
+                <strong class="login-label">Login as a:</strong>
+                <div class="button-group">
+                    <button type="submit" class="login-btn" data-role="2"><i class="fa fa-laptop"></i> Freelancer</button>
+                    <button type="submit" class="login-btn" data-role="3"><i class="fa fa-briefcase"></i> Job Admin</button>
+                    <button type="submit" class="login-btn" data-role="4"><i class="fa fa-user"></i> Client</button>
+                </div>
+            </div>
+            <br />
+            <a asp-action="ForgotPassword" asp-controller="Home">Forget password?</a>
+        </div>
+    </form>
+</div>
+<script>
+    document.querySelectorAll('.login-btn').forEach(button => {
+        button.addEventListener('click', function (e) {
+            // Prevent form from submitting immediately
+            e.preventDefault();
+
+            // Set role input value
+            document.getElementById('role-input').value = this.dataset.role;
+
+            // Submit the form manually
+            this.closest('form').submit();
+        });
+    });
+</script>

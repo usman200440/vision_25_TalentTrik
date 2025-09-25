@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="apple-touch-icon" sizes="76x76" href="~/admin_assets/img/apple-icon.png">
+    <link rel="icon" type="image/png" href="~/webImages/icon2.png">
+    <title>
+        Admin - TalentTrik
+    </title>
+    <!--     Fonts and icons     -->
+    <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+    <!-- Nucleo Icons -->
+    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+    <!-- Font Awesome Icons -->
+    <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+    <!-- CSS Files -->
+    <link id="pagestyle" href="~/admin_assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+    <!-- Nepcha Analytics (nepcha.com) -->
+    <!-- Nepcha is a easy-to-use web analytics. No cookies and fully compliant with GDPR, CCPA and PECR. -->
+    <script defer data-site="YOUR_DOMAIN_HERE" src="https://api.nepcha.com/js/nepcha-analytics.js"></script>
+    <link href="~/css/site.css" rel="stylesheet" />
+</head>
+<style>
+    /* Remove Bootstrap default caret */
+    .nav-link.dropdown-toggle::after {
+        display: none !important;
+    }
+
+    /* Custom arrow SVG */
+    .nav-link .dropdown-arrow {
+        margin-left: auto;
+        transition: transform 0.3s ease;
+        width: 14px;
+        height: 14px;
+    }
+
+    /* Rotate arrow when expanded */
+    .nav-link[aria-expanded="true"] .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+</style>
+
+
+<body class="g-sidenav-show  bg-gray-100">
+    @{
+        string message = null;
+        string cssClass = "";
+
+        var successMsg = Context.Request.Cookies["success-msg"];
+        var errorMsg = Context.Request.Cookies["error-msg"];
+        var infoMsg = Context.Request.Cookies["info-msg"];
+
+        if (!string.IsNullOrEmpty(successMsg))
+        {
+            message = successMsg;
+            cssClass = "bg-success";
+        }
+        else if (!string.IsNullOrEmpty(errorMsg))
+        {
+            message = errorMsg;
+            cssClass = "bg-danger";
+        }
+        else if (!string.IsNullOrEmpty(infoMsg))
+        {
+            message = infoMsg;
+            cssClass = "bg-info";
+        }
+
+        if (!string.IsNullOrEmpty(message))
+        {
+            <div id="message" class="fixed-msg @cssClass">
+                <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                @message
+            </div>
+        }
+    }
+    <aside class="sidenav navbar navbar-vertical navbar-expand-xs border-0 border-radius-xl my-3 fixed-start ms-3"
+           id="sidenav-main">
+        <div class="sidenav-header">
+            <i class="fas fa-times p-3 cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none"
+               aria-hidden="true" id="iconSidenav"></i>
+            <a class="navbar-brand m-0" href="https://demos.creative-tim.com/soft-ui-dashboard/pages/dashboard.html"
+               target="_blank">
+                <img src="~/webImages/logo3.png" class="navbar-brand-img h-100" alt="main_logo">
+            </a>
+        </div>
+        <hr class="horizontal dark mt-0">
+
+        <div class="collapse navbar-collapse w-auto" id="sidenav-collapse-main">
+            <ul class="navbar-nav">
+
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Index" asp-controller="Admin">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Dashboard Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8v-10h-8v10zm0-18v6h8V3h-8z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Resume Templates -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="ResumeTemplate" asp-controller="Admin">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Resume Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 2C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2H6ZM13 9V3.5L18.5 9H13ZM8 13H16V15H8V13ZM8 17H14V19H8V17Z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Resume Templates</span>
+                    </a>
+                </li>
+
+                <!-- Manage Gigs Dropdown -->
+                <!-- Manage Gigs Dropdown -->
+                <li class="nav-item">
+                    <a class="nav-link active dropdown-toggle d-flex align-items-center justify-content-between"
+                       href="#manageGigs" data-bs-toggle="collapse" role="button"
+                       aria-expanded="false" aria-controls="manageGigs">
+
+                        <div class="d-flex align-items-center">
+                            <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                                <!-- Gigs Icon -->
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4v14h16V6zm-6 0h-4V4h4v2z" />
+                                </svg>
+                            </div>
+                            <span class="nav-link-text ms-1">Manage Gigs</span>
+                        </div>
+
+                        <!-- Custom caret (chevron) -->
+                        <svg class="caret-svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                            <path d="M7 10l5 5 5-5H7z"></path>
+                        </svg>
+                    </a>
+
+                    <div class="collapse" id="manageGigs">
+                        <ul class="nav flex-column ms-4" style="list-style:none;">
+                            <li class="nav-item"><a class="nav-link" asp-action="Freelance_User" asp-controller="Admin">Users</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-action="Gig_listing" asp-controller="Admin">Gigs</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-action="Payment" asp-controller="Admin">Payment Clarification</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Manage Jobs Dropdown -->
+                <li class="nav-item">
+                    <a class="nav-link active dropdown-toggle d-flex align-items-center justify-content-between"
+                       href="#manageJobs" data-bs-toggle="collapse" role="button"
+                       aria-expanded="false" aria-controls="manageJobs">
+
+                        <div class="d-flex align-items-center">
+                            <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                                <!-- Jobs Icon -->
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M4 6h16v2H4V6zm0 4h16v10H4V10zm2 2v6h12v-6H6z" />
+                                </svg>
+                            </div>
+                            <span class="nav-link-text ms-1">Manage Jobs</span>
+                        </div>
+
+                        <!-- Custom caret (chevron) -->
+                        <svg class="caret-svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                            <path d="M7 10l5 5 5-5H7z"></path>
+                        </svg>
+                    </a>
+
+                    <div class="collapse" id="manageJobs">
+                        <ul class="nav flex-column ms-4" style="list-style:none;">
+                            <li class="nav-item"><a class="nav-link" asp-action="Job_User" asp-controller="Admin">Users</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-action="Jobs_List" asp-controller="Admin">Jobs</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Users (Standalone Tab) -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Client_User" asp-controller="Admin">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Users Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Users</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Logout" asp-controller="Admin">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Logout Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 13v-2H7V8l-5 4 5 4v-3h9zM20 3H10c-1.1 0-2 .9-2 2v4h2V5h10v14H10v-4H8v4c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Logout</span>
+                    </a>
+                </li>
+
+
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg ">
+        <!-- Navbar -->
+        <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl" id="navbarBlur" navbar-scroll="true">
+            <div class="container-fluid py-1 px-3">
+                <div class="collapse navbar-collapse mt-sm-0 mt-2 me-md-0 me-sm-4" id="navbar">
+
+                    <ul class="navbar-nav  justify-content-end">
+                        <li class="nav-item d-xl-none ps-3 d-flex align-items-center">
+                            <a href="javascript:;" class="nav-link text-body p-0" id="iconNavbarSidenav">
+                                <div class="sidenav-toggler-inner">
+                                    <i class="sidenav-toggler-line"></i>
+                                    <i class="sidenav-toggler-line"></i>
+                                    <i class="sidenav-toggler-line"></i>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- End Navbar -->
+    <div class="container-fluid py-4">
+        @RenderBody()
+           
+        </div>
+    </main>
+
+    <script>
+        // helper: toggle aria-expanded attribute on trigger when collapse opens/closes
+        document.querySelectorAll('.collapse').forEach(function (colEl) {
+            colEl.addEventListener('shown.bs.collapse', function () {
+                var trigger = document.querySelector('[href="#' + colEl.id + '"],[data-bs-target="#' + colEl.id + '"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            });
+            colEl.addEventListener('hidden.bs.collapse', function () {
+                var trigger = document.querySelector('[href="#' + colEl.id + '"],[data-bs-target="#' + colEl.id + '"]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            });
+        });
+    
+
+        const msg = document.getElementById('message');
+        const closeBtn = document.querySelector('.fixed-msg .close-btn');
+
+        // Fade out manually on close click
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                msg.style.animation = 'slideDownFade 0.5s forwards';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 500);
+            });
+        }
+
+        // Auto hide after 4 seconds
+        if (msg) {
+            setTimeout(() => {
+                msg.style.animation = 'slideDownFade 0.5s forwards';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 500);
+            }, 4000);
+        }
+    </script>
+    <!--   Core JS Files   -->
+    <script src="~/admin_assets/js/core/popper.min.js"></script>
+    <script src="~/admin_assets/js/core/bootstrap.min.js"></script>
+    <script src="~/admin_assets/js/plugins/perfect-scrollbar.min.js"></script>
+    <script src="~/admin_assets/js/plugins/smooth-scrollbar.min.js"></script>
+    <script>
+        var win = navigator.platform.indexOf('Win') > -1;
+        if (win && document.querySelector('#sidenav-scrollbar')) {
+            var options = {
+                damping: '0.5'
+            }
+            Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+        }
+    </script>
+    <!-- Github buttons -->
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
+    <script src="~/admin_assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>

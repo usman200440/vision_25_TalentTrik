@@ -1,0 +1,305 @@
+﻿@using Vision_2025__GigHire_.Models.Job_Owner
+@using Vision_2025__GigHire_.Models.auth
+@model List<Vision_2025__GigHire_.Models.messageBox.ChatMessage>
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+    var senderId = ViewBag.SenderId;
+    var receiverId = ViewBag.ReceiverId;
+    var companyList = (List<Job_Profile>)TempData["company_list"] ?? new List<Job_Profile>();
+    var freelancelist = (List<Register>)TempData["freelance_list"] ?? new List<Register>();
+    var activeCompanyId = ViewBag.ActiveCompanyId ?? 0;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+
+<style>
+
+    .main-container-chat{
+        padding:20px;
+    }
+   
+
+    /* Chat Section */
+    .chat-section-chat {
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        background-color: #f8f9fa !important;
+        border-left: 1px solid #ddd !important;
+        position: relative !important;
+        padding:30px;
+    }
+
+    #chat-box-chat {
+        flex: 1 !important;
+        padding: 20px !important;
+        overflow-y: auto !important;
+        background-color: #e9f0ff !important;
+        scroll-behavior: smooth !important;
+        box-shadow: 0px 0px 5px 2px grey;
+    }
+
+    /* Chat Bubbles */
+    .message-chat {
+        margin-bottom: 12px !important;
+        padding: 12px 20px !important;
+        border-radius: 25px !important;
+        max-width: 70% !important;
+        word-wrap: break-word !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1) !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .sent-chat {
+        background-color: #007bff !important;
+        color: white !important;
+        margin-left: auto !important;
+        text-align: right !important;
+    }
+
+    .received-chat {
+        background-color: #cce5ff !important;
+        color: #004085 !important;
+        margin-right: auto !important;
+        text-align: left !important;
+    }
+
+    .meta-chat {
+        font-size: 11px !important;
+        margin-top: 5px !important;
+        opacity: 0.7 !important;
+    }
+
+    /* Chat Input */
+    .chat-input-chat {
+        display: flex !important;
+        padding: 12px 15px !important;
+        border-top: 1px solid #ddd !important;
+        background-color: white !important;
+    }
+
+    .chat-input-chat input[type="text"] {
+        flex: 1 !important;
+        padding: 12px 18px !important;
+        border-radius: 25px !important;
+        border: 1px solid #007bff !important;
+        outline: none !important;
+        font-size: 14px !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .chat-input-chat input[type="text"]:focus {
+        border-color: #0056b3 !important;
+        box-shadow: 0 0 8px rgba(0,123,255,0.3) !important;
+    }
+
+    .chat-input-chat button {
+        background-color: #007bff !important;
+        color: white !important;
+        border: none !important;
+        padding: 12px 25px !important;
+        margin-left: 12px !important;
+        border-radius: 25px !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+        font-weight: 600 !important;
+    }
+
+    .chat-input-chat button:hover {
+        background-color: #0056b3 !important;
+        transform: scale(1.05) !important;
+    }
+
+    /* Scrollbar */
+    #chat-box-chat::-webkit-scrollbar {
+        width: 8px !important;
+    }
+
+    #chat-box-chat::-webkit-scrollbar-thumb {
+        background-color: #007bff !important;
+        border-radius: 4px !important;
+    }
+
+    #chat-box-chat::-webkit-scrollbar-track {
+        background-color: #f1f1f1 !important;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .main-container-chat {
+            flex-direction: column !important;
+            height: 100vh !important;
+        }
+        .sidebar-chat {
+            width: 100% !important;
+            height: 200px !important;
+        }
+        .chat-section-chat {
+            flex: 1 !important;
+            height: calc(100vh - 200px) !important;
+        }
+        .company-item-chat {
+            margin: 5px 5px !important;
+            padding: 10px !important;
+        }
+        .chat-input-chat input[type="text"] {
+            font-size: 13px !important;
+        }
+        .chat-input-chat button {
+            padding: 10px 20px !important;
+            font-size: 13px !important;
+        }
+    }
+</style>
+
+<div class="hero section mb-0">
+    <div class="main-container-chat">
+        <div class="sidebar-chat">
+            <div class="company-item-chat" style="background-color:darkblue; color:white">
+                <div>
+                    <strong>Contacts</strong>
+                    <div style="font-size: 12px; color: white">TalentTrik</div>
+                </div>
+            </div>
+            <div class="p-3">Company Lists</div>
+            @foreach (var comp in companyList)
+            {
+                var isActive = comp.id == activeCompanyId ? "active" : "";
+                <div class="company-item-chat @isActive" data-id="@comp.id">
+                    <img src="~/company_logos/@comp.CompanyLogo" alt="logo" />
+                    <div>
+                        <strong>@comp.CompanyName</strong>
+                        <div style="font-size: 12px; color: #e0e0e0">@comp.FieldName</div>
+                    </div>
+                </div>
+            }
+            <div class="p-3">Freelancer Lists</div>
+            @foreach (var f in freelancelist)
+            {
+                var isActive = f.Id == activeCompanyId ? "active" : "";
+                <div class="company-item-chat @isActive" data-id="@f.Id">
+                    <img src="~/auth/uploads/@f.profile_image" alt="logo" />
+                    <div>
+                        <strong>@f.username</strong>
+                        <div style="font-size: 12px; color: #e0e0e0">Freelancer</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="chat-section-chat">
+            <div id="chat-box-chat">
+                @if (receiverId == 0)
+                {
+                    <div style="color: gray; text-align: center; margin-top: 30%; font-size: 20px;">
+                        Select a company to start chatting...
+                    </div>
+                }
+                else
+                {
+                    @await Html.PartialAsync("_ClientChatPartial", Model)
+                }
+            </div>
+
+            @if (receiverId != 0)
+            {
+                <form id="chatForm" class="chat-input-chat">
+                    <input type="hidden" name="senderId" value="@senderId" />
+                    <input type="hidden" name="receiverId" value="@receiverId" />
+                    <input type="text" name="message" placeholder="Type your message..." required />
+                    <button type="submit">Send</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    let refreshInterval;
+    let isUserScrolling = false;
+    let scrollTimeout;
+
+    function startAutoRefresh() {
+        refreshInterval = setInterval(function () {
+            if (receiverId && receiverId !== 0 && !isUserScrolling) {
+                $.get(`/Client/ChatBoxPartial?receiverId=${receiverId}`, function (html) {
+                    $("#chat-box-chat").html(html);
+                    $('#chat-box-chat').scrollTop($('#chat-box-chat')[0].scrollHeight);
+                });
+            }
+        }, 5000);
+    }
+
+    function stopAutoRefresh() {
+        clearInterval(refreshInterval);
+    }
+
+    $('#chat-box-chat').on('scroll', function () {
+        isUserScrolling = true;
+        stopAutoRefresh();
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(function () {
+            isUserScrolling = false;
+            startAutoRefresh();
+        }, 2000);
+    });
+
+    $(document).ready(function () {
+        startAutoRefresh();
+    });
+
+    const senderId = parseInt('@ViewBag.SenderId');
+    const receiverId = parseInt('@ViewBag.ReceiverId');
+
+    $('.company-item-chat').click(function () {
+        const companyId = $(this).data('id');
+        window.location.href = `/Client/chatbox?receiverId=${companyId}`;
+    });
+
+    const pusher = new Pusher('d15d30baec4ea46ee706', {
+        cluster: 'ap2'
+    });
+
+    const channel = pusher.subscribe(`private-user-${senderId}`);
+    channel.bind('new-message', function (data) {
+        const msgClass = data.sender_id === senderId ? "sent-chat" : "received-chat";
+        const ticks = data.sender_id === senderId ? `<span class="tick-chat unseen">unseen</span>` : "";
+
+        $('#chat-box-chat').append(`
+                <div class="message-chat ${msgClass}">
+                    <div>${data.message}</div>
+                    <div class="meta-chat">Now ${ticks}</div>
+                </div>
+            `);
+        $('#chat-box-chat').scrollTop($('#chat-box-chat')[0].scrollHeight);
+    });
+
+    $("#chatForm").submit(function (e) {
+        e.preventDefault();
+        const msg = $("input[name='message']").val();
+
+        $.post('/Client/Send', $(this).serialize(), function () {
+            $('#chat-box-chat').append(`
+                    <div class="message-chat sent-chat">
+                        <div>${msg}</div>
+                        <div class="meta-chat">Now <span class="tick-chat unseen">unseen</span></div>
+                    </div>
+                `);
+            $('#chat-box-chat').scrollTop($('#chat-box-chat')[0].scrollHeight);
+        });
+
+        this.reset();
+    });
+
+    $(document).ready(function () {
+        $('#chat-box-chat').scrollTop($('#chat-box-chat')[0].scrollHeight);
+        $.post('/Client/MarkMessagesAsSeen', {
+            senderId: receiverId,
+            receiverId: senderId
+        });
+    });
+</script>

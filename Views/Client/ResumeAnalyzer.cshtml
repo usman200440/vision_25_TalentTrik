@@ -1,0 +1,306 @@
+﻿@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+<section class="hero section">
+<div class="resume-container mt-5">
+    <form id="analyzeForm" asp-action="ResumeAnalyzer" method="post" enctype="multipart/form-data" class="text-center">
+            <div id="dropZone" class="file-drop-wrapper" data-aos="zoom-out" data-aos-delay="300">
+            <input type="file" name="resumeFile" id="resumeFile" required class="file-input" accept=".pdf,.docx" />
+            <p id="dropText">📁 Drag & drop your PDF or DOCX resume here, or click to browse</p>
+        </div>
+        <button type="submit" class="btn-submit">Analyze Resume</button>
+    </form>
+
+    <div class="loader-overlay" id="loader">
+        <div class="spinner-border text-primary"></div>
+    </div>
+
+    @if (ViewBag.Analysis != null)
+    {
+        <div class="result-section mt-5" id="resultSection">
+            @{
+                var analysis = ViewBag.Analysis as string;
+
+                if (analysis.Trim().StartsWith("❌"))
+                {
+                    <div class="alert alert-danger text-center p-4 fw-bold fs-5">@analysis</div>
+                }
+                else
+                {
+                    var grammar = new List<string>();
+                    var suggestions = new List<string>();
+                    var keywords = "";
+                    var errors = "";
+
+                    var lines = analysis.Split('\n');
+                    string section = "";
+                    foreach (var line in lines)
+                    {
+                        var clean = line.Trim().TrimStart('*', '-', '•', ' ', '\t');
+                        if (string.IsNullOrWhiteSpace(clean)) continue;
+
+                        if (clean.StartsWith("Grammar", StringComparison.OrdinalIgnoreCase)) { section = "grammar"; continue; }
+                        if (clean.StartsWith("Suggestions", StringComparison.OrdinalIgnoreCase)) { section = "suggestions"; continue; }
+                        if (clean.StartsWith("Relevant Job Tags", StringComparison.OrdinalIgnoreCase)) { section = "keywords"; continue; }
+                        if (clean.StartsWith("Errors", StringComparison.OrdinalIgnoreCase)) { section = "errors"; continue; }
+
+                        if (section == "grammar") grammar.Add(clean);
+                        else if (section == "suggestions") suggestions.Add(clean);
+                        else if (section == "keywords") keywords += clean + " ";
+                        else if (section == "errors") errors += clean + " ";
+                    }
+
+                    if (grammar.Count > 0)
+                    {
+                        <div class="card-section">
+                            <div class="card-header">Grammar & Formatting Issues</div>
+                            <ul>
+                                @foreach (var g in grammar)
+                                {
+                                    <li>@Html.Raw(g)</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    if (suggestions.Count > 0)
+                    {
+                        <div class="card-section">
+                            <div class="card-header">Suggestions for Improvement</div>
+                            <ul>
+                                @foreach (var s in suggestions)
+                                {
+                                    <li>@Html.Raw(s)</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(keywords))
+                    {
+                        <div class="card-section">
+                            <div class="card-header">Relevant Job Tags</div>
+                            <div class="keywords">
+                                @{
+                                    var keywordList = keywords
+                                    .Split(new[] { ',', '\n', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                    .Select(k => k.Trim().TrimStart('*', '-', '•'))
+                                    .Where(k => k.Length > 0)
+                                    .Distinct()
+                                    .ToList();
+                                }
+
+                                @foreach (var kw in keywordList)
+                                {
+                                    <a asp-controller="Client" asp-action="Job" asp-route-keyword="@kw" class="keyword-pill">@kw</a>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(errors) && errors.Trim() != "None")
+                    {
+                        <div class="card-section">
+                            <div class="card-header text-danger">Errors</div>
+                            <div style="color:red; font-weight:bold;">@errors</div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    }
+</div>
+</section>
+
+<script>
+    const form = document.getElementById('analyzeForm');
+    const loader = document.getElementById('loader');
+    const fileInput = document.getElementById('resumeFile');
+    const dropZone = document.getElementById('dropZone');
+    const dropText = document.getElementById('dropText');
+    const allowedExtensions = ['pdf', 'docx'];
+
+    form.addEventListener('submit', (e) => {
+        const file = fileInput.files[0];
+        if (!file) {
+            alert("Please upload a file.");
+            e.preventDefault();
+            return;
+        }
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!allowedExtensions.includes(ext)) {
+            alert("Only PDF or DOCX files are allowed.");
+            e.preventDefault();
+            return;
+        }
+
+        loader.style.display = 'flex';
+        setTimeout(() => {
+            const result = document.getElementById('resultSection');
+            if (result) result.scrollIntoView({ behavior: 'smooth' });
+        }, 1500);
+    });
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file && allowedExtensions.includes(file.name.split('.').pop().toLowerCase())) {
+            fileInput.files = e.dataTransfer.files;
+            dropText.textContent = file.name;
+        } else {
+            alert("Only PDF or DOCX files are allowed.");
+        }
+    });
+
+    fileInput.addEventListener('change', function () {
+        dropText.textContent = this.files[0]?.name || "📁 Drag & drop your PDF or DOCX resume here, or click to browse";
+    });
+</script>
+<style>
+    body {
+        background: #ffffff;
+        font-family: 'Segoe UI', sans-serif;
+        color: #1a237e;
+    }
+
+    .resume-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 40px 30px;
+    }
+
+    .file-drop-wrapper {
+        border: 2px dashed #1a237e;
+        padding: 30px;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #f4f6fb;
+        transition: 0.3s ease;
+    }
+
+        .file-drop-wrapper:hover, .file-drop-wrapper.dragover {
+            background: #e8eaf6;
+            border-color: #0d1540;
+        }
+
+        .file-drop-wrapper p {
+            margin: 0;
+            font-size: 16px;
+            color: #1a237e;
+            font-weight: 500;
+        }
+
+    .file-input {
+        display: none;
+    }
+
+    .btn-submit {
+        background: #0d1540;
+        color: white;
+        padding: 12px 30px;
+        font-size: 16px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: 0.3s ease-in-out;
+    }
+
+        .btn-submit:hover {
+            background: #3949ab;
+        }
+
+    .loader-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.9);
+        z-index: 999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .result-section {
+        margin-top: 30px;
+    }
+
+    .card-section {
+        margin-bottom: 25px;
+        padding: 25px;
+        border-left: 6px solid #1a237e;
+        background: #f9f9f9;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .card-header {
+        font-weight: 700;
+        font-size: 18px;
+        color: #1a237e;
+        margin-bottom: 15px;
+    }
+
+        .card-header.text-danger {
+            color: #d32f2f;
+        }
+
+    .card-section ul {
+        padding-left: 20px;
+        margin: 0;
+    }
+
+    .card-section li {
+        margin-bottom: 10px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .keyword-pill {
+        background-color: #1a237e;
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: background 0.3s ease;
+        text-decoration: none;
+    }
+
+        .keyword-pill:hover {
+            background-color: #0d1540;
+            text-decoration: none;
+            color: #fff !important;
+        }
+
+    .alert {
+        border: none;
+        border-left: 5px solid #d32f2f;
+        background: #ffeaea;
+        font-size: 16px;
+        border-radius: 10px;
+    }
+</style>

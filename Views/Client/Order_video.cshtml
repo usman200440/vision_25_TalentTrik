@@ -1,0 +1,109 @@
+﻿@model IEnumerable<Vision_2025__GigHire_.Models.Freelance_Owner.Order>
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+<section class="hero section">
+    @if (!Model.Any())
+    {
+        <div class="alert alert-danger text-center">
+            🚫 No orders found!
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped table-hover text-center shadow">
+            <thead class="bg-primary">
+                <tr>
+                    <th class="text-info">Gig Title</th>
+                    <th class="text-info">Gig Description</th>
+                    <th class="text-info">Video</th>
+                    <th class="text-info">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    var firstVideo = o.orderitems?.FirstOrDefault()?.mp4_Url; // 0 index video
+                    var modalId = "videoModal_" + o.OrderId;
+                    var modalLabelId = modalId + "_Label"; // unique label id for modal
+
+                    <tr>
+                        <td class="fw-bold">@o.Gig.Title</td>
+                        <td>@o.Gig.Description</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(firstVideo))
+                            {
+                                <button type="button" class="btn btn-warning fw-bold" data-bs-toggle="modal" data-bs-target="#@modalId">
+                                    ▶ Watch Video
+                                </button>
+
+                                <!-- Modal -->
+                                <div class="modal fade" id="@modalId" tabindex="-1" aria-labelledby="@modalLabelId" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="@modalLabelId">@o.Gig.Title - Video</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <video controls style="width:100%;">
+                                                    <source src="@Url.Content(firstVideo)" type="video/mp4">
+                                                    Your browser does not support the video tag.
+                                                </video>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No video</span>
+                            }
+                        </td>
+                        <td>
+                            <a class="btn btn-success bg-success btn-sm px-3 confirm-action"
+                               asp-action="O_Action"
+                               asp-controller="Client"
+                               asp-route-id="@o.OrderId"
+                               asp-route-data="satisfied"
+                               data-message="Are you sure you want to mark this order as Satisfied?">
+                                Satisfied
+                            </a>
+                            <a class="btn btn-danger bg-danger btn-sm px-3 confirm-action"
+                               asp-action="O_Action"
+                               asp-controller="Freelance"
+                               asp-route-id="@o.OrderId"
+                               asp-route-data="rejected"
+                               data-message="Are you sure you want to mark this order as Rejected?">
+                                Rejected
+                            </a>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+    <script>
+        // Pause video when modal closes
+        var modals = document.querySelectorAll('.modal');
+        modals.forEach(function (modal) {
+            modal.addEventListener('hidden.bs.modal', function (event) {
+                var video = modal.querySelector('video');
+                if (video) { video.pause(); }
+            });
+        });
+    var confirmLinks = document.querySelectorAll('.confirm-action');
+    confirmLinks.forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            var message = link.getAttribute('data-message') || "Are you sure?";
+            if (!confirm(message)) {
+                e.preventDefault(); // stop link action
+            }
+        });
+    });
+    </script>
+

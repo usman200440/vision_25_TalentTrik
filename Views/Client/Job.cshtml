@@ -1,0 +1,526 @@
+﻿@using Vision_2025__GigHire_.Models.Job_Owner
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+    var joblist = TempData["jobs"] as List<Job_Posting> ?? new List<Job_Posting>();
+    var savejob = TempData["savedJobs"] as List<Job_Posting> ?? new List<Job_Posting>();
+    var prefield = TempData["prefield"]?.ToString()?.ToLower();
+    var data = 0;
+}
+
+<style>
+   .web-icons {
+    display: flex !important;
+}
+
+.mobile-icons {
+    display: none !important;
+}
+
+@@media (max-width: 900.98px) {
+    .web-icons {
+        display: none !important;
+    }
+
+    .mobile-icons {
+        margin-top:15px !important;
+        display: block !important;
+    }
+}
+</style>
+
+<section class="hero section">
+    <main class="container-fluid job-container" style="margin-top:-2% !important">
+    <div class="row">
+            <div class="col-lg-4">
+                <div class="card shadow-sm p-3 mb-4 bg-white rounded">
+                    <form asp-action="Job" asp-controller="Client">
+
+                        <h5 class="mb-3">Search Jobs</h5>
+
+                        <!-- Keyword -->
+                        <div class="mb-3">
+                            <input type="text" name="keyword" class="form-control" placeholder="Search Job Title..." />
+                        </div>
+
+                        <!-- Company -->
+                        <div class="mb-3">
+                            <input type="text" name="company" class="form-control" placeholder="Search Company..." />
+                        </div>
+
+                        <!-- City -->
+                        <div class="mb-3">
+                            <input type="text" name="city" class="form-control" placeholder="Search City..." />
+                        </div>
+
+                        <hr />
+
+                        <!-- Gender -->
+                        <div class="mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select name="gender" id="gender" class="form-select">
+                                <option value="">Any</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+
+                        <!-- Job Type -->
+                        <div class="mb-3">
+                            <label for="jobType" class="form-label">Job Type</label>
+                            <select name="jobType" id="jobType" class="form-select">
+                                <option value="">Any</option>
+                                <option value="Full-Time">Full Time</option>
+                                <option value="Part-Time">Part Time</option>
+                                <option value="Remote">Remote</option>
+                                <option value="Internship">Internship</option>
+                            </select>
+                        </div>
+
+                        <!-- Salary Range Slider -->
+                        <label class="form-label">Salary Range ($)</label>
+                        <div class="range-slider mb-2">
+                            <input type="range" name="minimum" id="minRange" min="0" max="10000" value="20" class="form-range">
+                            <input type="range" name="maximum" id="maxRange" min="10" max="10000" value="120" class="form-range">
+                        </div>
+                        <div class="range-values mb-3">
+                            <span id="rangeDisplay">20$ – 120$</span>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> <span class="btn-text">Search</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        <div class="col-lg-8">
+            <div class="jobs-header">
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+               
+                <h3 style="color:black !important">Jobs Listing</h3>
+                <div class="d-flex justify-content-end gap-2 mb-3">
+                    <button id="tabAll" class="btn btn-primary btn-sm active"><i class="fa fa-list"></i></button>
+                    <button id="tabSaved" class="btn btn-outline-primary btn-sm"><i class="fa fa-bookmark"></i></button>
+                </div>
+            </div>
+            <div id="jobContainer">
+                @if (joblist != null && joblist.Any())
+                {
+                    foreach (var jl in joblist)
+                    {
+                        <a asp-action="job_detail" asp-controller="Client" asp-route-id="@jl.Id" style="text-decoration: none;">
+                            <div class="job-card" style="border: 1px solid #ddd; padding: 12px; margin-bottom: 10px; border-radius: 6px; background: #fff; overflow: hidden;">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <h6 style="margin: 0 0 4px; font-size: 16px; color: #333;">@jl.Title - @jl.JobType</h6>
+                                        <p style="color: #666; margin-bottom: 6px;" class="job-description">@jl.Description</p>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #555; margin-top: 6px;">
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-building" style="color: #666;"></i>
+                                                <span style="color: black;">@(jl.Profile != null ? jl.Profile.CompanyName : "Unknown Company")</span>
+
+                                            </div>
+                                            <span>|</span>
+                                            <div style="color: #28a745; font-weight: bold;">
+                                                @jl.Salary $ / month
+                                            </div>
+                                            <span>|</span>
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-map-marker-alt"></i>
+                                                <span>Address: @jl.Address, @jl.City</span>
+                                            </div>
+                                            <span>|</span>
+                                            <div style="color: #28a745; font-weight: bold;">
+                                                <span class="text-black">Job Type: </span> @jl.JobType 
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div style="display: flex; gap: 10px; align-items: center; font-size: 13px;" class="web-icons">
+                                        <a href="#" onclick="event.stopPropagation(); openReportModal(@jl.Id);" style="color: #dc3545; text-decoration: none;">
+                                            <i class="fa fa-flag"></i><br /> Report
+                                        </a>
+                                        <a asp-action="save_job" asp-controller="Client" asp-route-id="@jl.Id" onclick="event.stopPropagation();" style="color: #007bff; text-decoration: none;">
+                                            <i class="fa fa-bookmark"></i><br /> Save
+                                        </a>
+                                        <a href="javascript:void(0);"
+                                           onclick="event.stopPropagation(); shareOnWhatsApp('@jl.Id', '@Html.Raw(jl.Description.Replace("'", "\\'"))', '@jl.Title', '@(jl.Profile?.CompanyName ?? "Unknown Company")')"
+                                           style="color: #25D366; text-decoration: none;">
+                                            <i class="fab fa-whatsapp"></i><br /> Share
+                                        </a>
+
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: space-between; font-size: 13px; color: #555;">
+                                    <div><i class="fa fa-calendar-alt"></i> Posted: @jl.PostedOn.ToString("dd MMM yyyy")</div>
+                                    <div><i class="fa fa-hourglass-end"></i> Apply By: @jl.ApplyingLastDate.ToString("dd MMM yyyy")</div>
+                                </div>
+
+                                <div style="width: fit-content; margin: 0 auto;" class="mobile-icons">
+                                    <div style="display: flex; gap: 20px; align-items: center; font-size: 13px;">
+                                        <a href="#" onclick="event.stopPropagation(); openReportModal(@jl.Id);" style="color: #dc3545; text-decoration: none;">
+                                            <i class="fa fa-flag"></i><br />
+                                        </a>
+                                        <a asp-action="save_job" asp-controller="Client" asp-route-id="@jl.Id" onclick="event.stopPropagation();" style="color: #007bff; text-decoration: none;">
+                                            <i class="fa fa-bookmark"></i><br />
+                                        </a>
+                                        <a href="javascript:void(0);"
+                                           onclick="event.stopPropagation(); shareOnWhatsApp('@jl.Id', '@Html.Raw(jl.Description.Replace("'", "\\'"))', '@jl.Title', '@(jl.Profile?.CompanyName ?? "Unknown Company")')"
+                                           style="color: #25D366; text-decoration: none;">
+                                            <i class="fab fa-whatsapp"></i><br /> Share
+                                        </a>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </a>
+
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info text-center job-card" role="alert">
+                        No jobs found.
+                    </div>
+                }
+
+                @if (savejob != null && savejob.Any())
+                {
+                    foreach (var jl in savejob)
+                    {
+                        <a asp-action="job_detail" asp-controller="Client" asp-route-id="@jl.Id">
+                            <div class="job-card saved"
+                                 style="border: 1px solid #ddd; padding: 12px; margin-bottom: 10px; border-radius: 4px; background: #fff;">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <h6 style="margin: 0 0 4px; font-size: 16px; color: #333;">@jl.Title - @jl.JobType</h6>
+                                        <p style="color: #666;" class="job-description">@jl.Description</p>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #555; margin-top: 6px;">
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-building" style="color: #666;"></i>
+                                                <span style="color: black;">@(jl.Profile != null ? jl.Profile.CompanyName : "Unknown Company")</span>
+                                            </div>
+                                            <span>|</span>
+                                            <div style="color: #28a745; font-weight: bold;">
+                                                @jl.Salary $ / month
+                                            </div>
+                                            <span>|</span>
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-map-marker-alt"></i>
+                                                <span>Address: @jl.Address, @jl.City</span>
+                                            </div>
+                                                <span>|</span>
+                                                <div style="color: #28a745; font-weight: bold;">
+                                                    <span class="text-black">Job Type: </span> @jl.JobType
+                                                </div>
+                                        </div>
+
+                                    </div>
+                                    <div style="display: flex; gap: 10px; align-items: center; font-size: 13px;" class="web-icons">
+                                        <a href="#" onclick="openReportModal(@jl.Id)" style="color: #dc3545; text-decoration: none;">
+                                            <i class="fa fa-flag"></i><br /> Report
+                                        </a>
+                                        <a asp-action="delete_save_job" asp-controller="Client" asp-route-id="@jl.Id" style="color: #007bff; text-decoration: none;">
+                                            <i class="fa fa-bookmark"></i><br /> UnSaved
+                                        </a>
+                                        <a href="javascript:void(0);"
+                                           onclick="event.stopPropagation(); shareOnWhatsApp('@jl.Id', '@Html.Raw(jl.Description.Replace("'", "\\'"))', '@jl.Title', '@(jl.Profile?.CompanyName ?? "Unknown Company")')"
+                                           style="color: #25D366; text-decoration: none;">
+                                            <i class="fab fa-whatsapp"></i><br /> Share
+                                        </a>
+
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: space-between; font-size: 13px; color: #555;">
+                                    <div><i class="fa fa-calendar-alt"></i> Posted: @jl.PostedOn.ToString("dd MMM yyyy")</div>
+                                    <div><i class="fa fa-hourglass-end"></i> Apply By: @jl.ApplyingLastDate.ToString("dd MMM yyyy")</div>
+                                </div>
+
+                                <div style="width: fit-content; margin: 0 auto;" class="mobile-icons">
+                                    <div style="display: flex; gap: 20px; align-items: center; font-size: 13px;">
+                                        <a href="#" onclick="event.stopPropagation(); openReportModal(@jl.Id);" style="color: #dc3545; text-decoration: none;">
+                                            <i class="fa fa-flag"></i><br />
+                                        </a>
+                                        <a asp-action="save_job" asp-controller="Client" asp-route-id="@jl.Id" onclick="event.stopPropagation();" style="color: #007bff; text-decoration: none;">
+                                            <i class="fa fa-bookmark"></i><br />
+                                        </a>
+                                        <a href="javascript:void(0);"
+                                           onclick="event.stopPropagation(); shareOnWhatsApp('@jl.Id', '@Html.Raw(jl.Description.Replace("'", "\\'"))', '@jl.Title', '@(jl.Profile?.CompanyName ?? "Unknown Company")')"
+                                           style="color: #25D366; text-decoration: none;">
+                                            <i class="fab fa-whatsapp"></i><br /> Share
+                                        </a>
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info text-center job-card saved" role="alert">
+                        No saved jobs found.
+                    </div>
+                }
+            </div>
+
+            <!-- ALL JOBS PAGINATION -->
+            <nav aria-label="All Jobs Pagination" class="mt-4"  id="paginationAll">
+                <ul class="pagination justify-content-center" style="margin: 0% auto !important">
+                    <li><a href="#" id="firstPageAll">&laquo;&laquo;</a></li>
+                    <li><a href="#" id="prevPageAll">&laquo;</a></li>
+                    <li><a href="#" id="pageBeforeAll"></a></li>
+                    <li><a href="#" id="currentPageAll" class="active"></a></li>
+                    <li><a href="#" id="pageAfterAll"></a></li>
+                    <li><a href="#" id="nextPageAll">&raquo;</a></li>
+                    <li><a href="#" id="lastPageAll">&raquo;&raquo;</a></li>
+                </ul>
+            </nav>
+
+            <!-- SAVED JOBS PAGINATION -->
+            <nav aria-label="Saved Jobs Pagination" class="mt-4" id="paginationSaved" style="display:none;">
+                <ul class="pagination justify-content-center" style="margin: 0% auto !important">
+                    <li><a href="#" id="firstPageSaved">&laquo;&laquo;</a></li>
+                    <li><a href="#" id="prevPageSaved">&laquo;</a></li>
+                    <li><a href="#" id="pageBeforeSaved"></a></li>
+                    <li><a href="#" id="currentPageSaved" class="active"></a></li>
+                    <li><a href="#" id="pageAfterSaved"></a></li>
+                    <li><a href="#" id="nextPageSaved">&raquo;</a></li>
+                    <li><a href="#" id="lastPageSaved">&raquo;&raquo;</a></li>
+                </ul>
+            </nav>
+        </div>
+
+
+
+    </div>
+        </main>
+</section>
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Report Job</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Report" asp-controller="Client" method="post">
+                <div class="modal-body">
+                    <p>Select reason:</p>
+                    <div>
+                        <input type="radio" name="reason" value="Spam/Abuse" id="spam">
+                        <label for="spam">Spam / Abuse</label><br>
+                        <input type="radio" name="reason" value="Fake Job" id="fake">
+                        <label for="fake">Fake Job</label><br>
+                        <input type="radio" name="reason" value="Other" id="other">
+                        <label for="other">Other</label>
+                        <textarea id="otherText" class="form-control mt-2" placeholder="Describe the issue..."
+                                  style="display:none;"></textarea>
+                    </div>
+                </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger">Submit Report</button>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+<hr />
+
+@if (prefield == "false" || string.IsNullOrEmpty(prefield))
+{
+<div class="modal fade" id="jobInterestModal" tabindex="-1" aria-labelledby="jobInterestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jobInterestModalLabel">Which career fields excite you the most?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="interestForm" asp-action="Preselected_Job" asp-controller="Client" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <label class="form-label">Select Career Fields</label>
+
+                    <!-- Dropdown -->
+                    <select id="fieldDropdown" class="form-select mb-2">
+                        <option value="">Loading...</option>
+                    </select>
+
+                    <!-- Hidden input to hold selected fields -->
+                    <input type="hidden" id="FieldName" name="FieldName" />
+
+                    <!-- Selected tags area -->
+                    <div id="selectedFieldsContainer" class="mb-3"></div>
+
+                    <div class="mt-3 text-end">
+                            <button type="submit" class="btn btn-primary bt-p">Save Preferences</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+<script>
+
+    const minSlider = document.getElementById('minRange');
+    const maxSlider = document.getElementById('maxRange');
+    const rangeDisplay = document.getElementById('rangeDisplay');
+    const sliderContainer = document.querySelector('.range-slider');
+
+    function updateRangeStyles() {
+        const min = parseInt(minSlider.value);
+        const max = parseInt(maxSlider.value);
+        const percent1 = (min / parseInt(minSlider.max)) * 100;
+        const percent2 = (max / parseInt(maxSlider.max)) * 100;
+
+        sliderContainer.style.setProperty('--min-percent', `${percent1}%`);
+        sliderContainer.style.setProperty('--max-percent', `${percent2}%`);
+
+        const rangeBar = sliderContainer.querySelector('::after');
+        sliderContainer.style.setProperty('--left', `${percent1}%`);
+        sliderContainer.style.setProperty('--right', `${100 - percent2}%`);
+
+        rangeDisplay.textContent = `${min}$ – ${max}$`;
+    }
+
+    minSlider.addEventListener('input', () => {
+        if (parseInt(minSlider.value) > parseInt(maxSlider.value)) {
+            minSlider.value = maxSlider.value;
+        }
+        updateRangeStyles();
+    });
+
+    maxSlider.addEventListener('input', () => {
+        if (parseInt(maxSlider.value) < parseInt(minSlider.value)) {
+            maxSlider.value = minSlider.value;
+        }
+        updateRangeStyles();
+    });
+
+    // Initial call
+    updateRangeStyles();
+
+    function shareOnWhatsApp(id, description, subtitle, companyName) {
+        const isLive = false; // Change to true when live
+        const baseUrl = isLive
+            ? "https://yourdomain.com/Client/job_detail/"
+            : "https://TalentTrik.com/Client/job_detail/";
+        const jobLink = baseUrl + id;
+
+        // Formatting
+        const title = "*Exciting Job Opportunity!*";
+        const company = "*Company:* _" + companyName + "_";
+        const field = "*Field:* _" + subtitle + "_";
+
+        const maxLength = 60;
+        const shortDescription = description.length > maxLength
+            ? description.substring(0, maxLength) + "..."
+            : description;
+
+        const message = `${title}\n\n${shortDescription}\n\n${company}\n${field}\n\n*Click Here to Apply:*\n${jobLink}\n\n*Powered by:* *TalentTrik*`;
+
+        const encodedMessage = encodeURIComponent(message);
+        const whatsappURL = `https://wa.me/?text=${encodedMessage}`;
+
+        window.open(whatsappURL, '_blank');
+    }
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const modal = new bootstrap.Modal(document.getElementById('jobInterestModal'));
+        modal.show();
+        // Show every 60 seconds
+        setInterval(() => {
+            modal.show();
+        }, 60000); // 60,000ms = 1 minute
+    });
+
+    const maxFields = 5;
+    const selectedFields = new Set(); // for uniqueness
+    const dropdown = document.getElementById('fieldDropdown');
+    const selectedContainer = document.getElementById('selectedFieldsContainer');
+    const hiddenInput = document.getElementById('FieldName');
+
+    // Fetch field list from JSON
+    function loadFieldNames() {
+        dropdown.innerHTML = `<option value="">Loading...</option>`;
+        fetch('/data/fields.json')
+            .then(res => res.json())
+            .then(data => {
+                dropdown.innerHTML = `<option value="">-- Select Field --</option>`;
+                data.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item;
+                    opt.textContent = item;
+                    dropdown.appendChild(opt);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                dropdown.innerHTML = `<option value="">Failed to load</option>`;
+            });
+    }
+
+    // Show selected tags
+    function updateSelectedUI() {
+        selectedContainer.innerHTML = "";
+        selectedFields.forEach(field => {
+            const badge = document.createElement('span');
+            badge.className = "badge bg-primary me-1 mb-1";
+            badge.innerHTML = `${field} <span style="cursor:pointer;" onclick="removeField('${field}')">&times;</span>`;
+            selectedContainer.appendChild(badge);
+        });
+
+        // Update hidden field for form submission
+        hiddenInput.value = Array.from(selectedFields).join(",");
+    }
+
+    // Remove selected field
+    function removeField(field) {
+        selectedFields.delete(field);
+        updateSelectedUI();
+    }
+
+    // Handle dropdown change
+    dropdown.addEventListener('change', () => {
+        const selected = dropdown.value;
+
+        if (!selected || selectedFields.has(selected)) return;
+
+        selectedFields.add(selected);
+        updateSelectedUI();
+        dropdown.value = ""; // reset dropdown
+    });
+
+    // Load options on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        loadFieldNames();
+    });
+    document.getElementById('interestForm').addEventListener('submit', function (e) {
+
+        const formData = new FormData(this);
+        const selectedFields = formData.getAll('fields[]').filter(f => f.trim() !== '');
+        console.log("Selected Fields:", selectedFields);
+
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('jobInterestModal'));
+        modal.hide();
+
+        // Optionally send data to server via AJAX here
+    });
+
+   
+
+</script>

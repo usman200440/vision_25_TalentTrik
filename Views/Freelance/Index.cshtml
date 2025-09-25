@@ -1,0 +1,113 @@
+﻿@{
+    Layout = "~/Views/Shared/FreelanceLayout.cshtml";
+}
+
+@model IEnumerable<dynamic>
+
+<!-- Bootstrap + Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4 text-primary">Gig Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4 text-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-success">
+                        <i class="fas fa-arrow-up fa-2x"></i>
+                    </h5>
+                    <h4 class="fw-bold text-success">
+                        $@Model.Sum(g => (decimal)g.CompletedAmountAfterCut)
+                    </h4>
+                    <p class="text-muted">Completed Amount (After 10% Cut)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-danger">
+                        <i class="fas fa-arrow-down fa-2x"></i>
+                    </h5>
+                    <h4 class="fw-bold text-danger">
+                        $@Model.Sum(g => (decimal)g.RejectedAmount)
+                    </h4>
+                    <p class="text-muted">Rejected Amount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-primary">
+                        <i class="fas fa-list fa-2x"></i>
+                    </h5>
+                    <h4 class="fw-bold text-primary">
+                        @Model.Sum(g => (int)g.TotalOrders)
+                    </h4>
+                    <p class="text-muted">Total Orders</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="mb-3 text-center">Orders Status Chart</h5>
+            <canvas id="ordersChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="mb-3 text-center">Freelancers List</h5>
+            <table class="table table-striped table-hover text-center">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                   
+                        <tr>
+                            <td>@ViewBag.username</td>
+                            <td>@ViewBag.email</td><!-- Replace with email when joined -->
+                        </tr>
+                      
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('ordersChart').getContext('2d');
+        const data = {
+            labels: ['Pending', 'Completed', 'Rejected', 'Checking'],
+            datasets: [{
+                label: 'Orders Count',
+                data: [
+    @Model.Sum(g => (int)g.PendingOrders),
+    @Model.Sum(g => (int)g.CompletedOrders),
+    @Model.Sum(g => (int)g.RejectedOrders),
+    @Model.Sum(g => (int)g.checkingOrders)
+                    ],
+                backgroundColor: ['#ffc107', '#28a745', '#dc3545', '#17a2b8']
+            }]
+        };
+        new Chart(ctx, {
+            type: 'bar',
+            data: data,
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    });
+</script>

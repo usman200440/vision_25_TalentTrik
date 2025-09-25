@@ -1,0 +1,89 @@
+﻿@model List<Vision_2025__GigHire_.Models.Job_Owner.Job_Applicant>
+@{
+    Layout = "~/Views/Shared/JobLayout.cshtml";
+}
+
+<div class="main-content-placeholder">
+    <h2 class="mb-4 ">Candidates</h2>
+    <div class="row g-4">
+        <!-- Candidate Card 1 -->
+        @foreach (var c in Model)
+        {
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="candidate-card text-start d-flex flex-column justify-content-between" style="height: 100%;">
+
+                    <div>
+                        <div class="candidate-img-container mb-2">
+                            <span>@(c.user.username.Length >= 2 ? c.user.username.Substring(0, 2).ToUpper() : "NA")</span>
+                        </div>
+
+                        <div class="candidate-name">@c.user.username</div>
+                        <div class="candidate-company">Email: @c.user.email</div>
+                        <hr />
+
+                        <div class="candidate-position">
+                            Portfolio Link <br />
+                            @Html.Raw(string.IsNullOrEmpty(c.Portfolio_Link)
+                                     ? "N/A"
+                                     : $"<a href='{c.Portfolio_Link}' target='_blank'>{c.Portfolio_Link}</a>")
+                        </div>
+                        <hr />
+
+                        <div class="candidate-position">
+                            LinkedIn Link <br />
+                            @Html.Raw(string.IsNullOrEmpty(c.Linkedin_Link)
+                                     ? "N/A"
+                                     : $"<a href='{c.Linkedin_Link}' target='_blank'>{c.Linkedin_Link}</a>")
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(c.ResumePath))
+                    {
+                        @if (c.Job_Posting.status != "expire")
+                        {
+
+
+                            if (c.Shortlist != "rejected")
+                            {
+                                <div class="d-flex justify-content-between gap-2 mt-3">
+                                    <a href="@Url.Content("~/auth/uploads/resume/" + c.ResumePath)"
+                                    download
+                                    class="btn btn-outline-primary w-50 d-flex align-items-center justify-content-center">
+                                        <i class="fa fa-file-pdf me-2"></i> Resume
+                                    </a>
+
+                                    <a href="@Url.Action("Rejected", "JobAdmin", new { id = c.Id })"
+                                    class="btn btn-outline-danger w-50 d-flex align-items-center justify-content-center"
+                                    onclick="return confirm('Are you sure you want to add this candidate to Rejected List?');">
+                                        <i class="fa fa-times-circle me-2"></i> Rejected
+                                    </a>
+                                </div>
+                                <div class="d-flex justify-content-between gap-2 mt-3">
+
+                                    <a href="@Url.Action("Shortlist", "JobAdmin", new { id = c.Id })"
+                                    class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center"
+                                    onclick="return confirm('Are you sure you want to add this candidate to shortlist?');">
+                                        <i class="fa fa-check me-2"></i> Shortlist
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="bg-danger p-3 w-100 font-bold text-white d-flex align-items-center justify-content-center">
+                                    Rejected
+                                </p>
+                            }
+                        }
+                        else
+                        {
+                            <p class="bg-danger p-3 w-100 font-bold text-white d-flex align-items-center justify-content-center">
+                                Job Expired
+                            </p>
+                        }
+                    }
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

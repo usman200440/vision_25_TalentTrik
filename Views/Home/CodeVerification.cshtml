@@ -1,0 +1,87 @@
+﻿<style>
+    body {
+        background-color: #f2f2f2;
+    }
+
+    .expiry-msg{
+        color : white !important;
+        text-align:center !important;
+
+    }
+
+    .form-items {
+        text-align: center;
+        margin-top: 100px;
+    }
+
+    .code-inputs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+        .code-inputs input {
+            width: 70px;
+            height: 60px;
+            font-size: 26px;
+            text-align: center;
+            color: black; /* 🟢 Force visible text */
+            background-color: white;
+            border: 2px solid #999;
+            border-radius: 8px;
+            outline: none;
+        }
+
+            .code-inputs input:focus {
+                border-color: dodgerblue;
+                box-shadow: 0 0 5px dodgerblue;
+            }
+</style>
+
+    <div class="form-items">
+        <h3>Verify Your Code</h3>
+        <p>Enter the 6-digit code we sent to your email</p>
+        <br />
+        <form onsubmit="handleSubmit(event)" asp-action="CodeVerification" asp-controller="Home">
+            <div class="code-inputs">
+                <input type="text" maxlength="1" oninput="moveToNext(this, 0)" onkeydown="handleKeyDown(event, 0)" autofocus />
+                <input type="text" maxlength="1" oninput="moveToNext(this, 1)" onkeydown="handleKeyDown(event, 1)" />
+                <input type="text" maxlength="1" oninput="moveToNext(this, 2)" onkeydown="handleKeyDown(event, 2)" />
+                <input type="text" maxlength="1" oninput="moveToNext(this, 3)" onkeydown="handleKeyDown(event, 3)" />
+                <input type="text" maxlength="1" oninput="moveToNext(this, 4)" onkeydown="handleKeyDown(event, 4)" />
+                <input type="text" maxlength="1" oninput="moveToNext(this, 5)" onkeydown="handleKeyDown(event, 5)" />
+            </div>
+
+            <input type="hidden" id="verification_code" name="verification_code">
+            <br>
+            <p class="expiry-msg">Your Code expired in 2 minutes</p>
+        <div class="form-button">
+            <button  type="submit" class="ibtn">Verify</button>
+        </div>
+        </form>
+    </div>
+
+    <script>
+        const inputs = document.querySelectorAll('.code-inputs input');
+
+        function moveToNext(currentInput, index) {
+            if (currentInput.value.length === 1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+            updateHiddenInput();
+        }
+
+        function handleKeyDown(e, index) {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                inputs[index - 1].focus();
+            }
+        }
+
+        function updateHiddenInput() {
+            let code = '';
+            inputs.forEach(input => code += input.value);
+            document.getElementById('verification_code').value = code;
+        }
+
+       
+    </script>

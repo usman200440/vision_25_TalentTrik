@@ -1,0 +1,20 @@
+﻿@model List<Vision_2025__GigHire_.Models.messageBox.ChatMessage>
+@{
+    var senderId = ViewBag.SenderId;
+}
+
+@foreach (var msg in Model)
+{
+    var cssClass = msg.SenderId == senderId ? "sent-chat" : "received-chat";
+    <div class="message-chat @cssClass">
+        <div>@msg.MessageText</div>
+        <div class="meta-chat">
+            @msg.SentAt.ToString("hh:mm tt")
+            <div> | </div>
+            @if (msg.SenderId == senderId)
+            {
+                <span class="tick-chat @(msg.seen == "seen" ? "seen" : "unseen")">@msg.seen</span>
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,257 @@
+﻿@{
+    var chatbox = string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "chatbox", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="apple-touch-icon" sizes="76x76" href="~/admin_assets/img/apple-icon.png">
+    <link rel="icon" type="image/png" href="~/webImages/icon2.png">
+    <title>
+        Admin - TalentTrik
+    </title>
+    <!--     Fonts and icons     -->
+    <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+    <!-- Nucleo Icons -->
+    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Font Awesome Icons -->
+    <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+    <!-- CSS Files -->
+    <link id="pagestyle" href="~/admin_assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+    <!-- Nepcha Analytics (nepcha.com) -->
+    <!-- Nepcha is a easy-to-use web analytics. No cookies and fully compliant with GDPR, CCPA and PECR. -->
+    <script defer data-site="YOUR_DOMAIN_HERE" src="https://api.nepcha.com/js/nepcha-analytics.js"></script>
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/job_assets/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    
+</head>
+
+<body class="g-sidenav-show  bg-gray-100">
+    @{
+        string message = null;
+        string cssClass = "";
+
+        var successMsg = Context.Request.Cookies["success-msg"];
+        var errorMsg = Context.Request.Cookies["error-msg"];
+        var infoMsg = Context.Request.Cookies["info-msg"];
+
+        if (!string.IsNullOrEmpty(successMsg))
+        {
+            message = successMsg;
+            cssClass = "bg-success";
+        }
+        else if (!string.IsNullOrEmpty(errorMsg))
+        {
+            message = errorMsg;
+            cssClass = "bg-danger";
+        }
+        else if (!string.IsNullOrEmpty(infoMsg))
+        {
+            message = infoMsg;
+            cssClass = "bg-info";
+        }
+
+        if (!string.IsNullOrEmpty(message))
+        {
+            <div id="message" class="fixed-msg @cssClass">
+                <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                @message
+            </div>
+        }
+    }
+    <aside class="sidenav navbar navbar-vertical bg-white navbar-expand-xs border-0 border-radius-xl my-3 fixed-start ms-3 " id="sidenav-main">
+        <div class="sidenav-header">
+            <i class="fas fa-times p-3 cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none" aria-hidden="true" id="iconSidenav"></i>
+            <a class="navbar-brand m-0" href=" https://demos.creative-tim.com/soft-ui-dashboard/pages/dashboard.html " target="_blank">
+                <img src="~/webImages/logo3.png" class="navbar-brand-img h-100" alt="main_logo">
+            </a>
+        </div>
+        <hr class="horizontal dark mt-0">
+        <div class="collapse navbar-collapse  w-auto " id="sidenav-collapse-main">
+            <ul class="navbar-nav">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Index" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Dashboard Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Create Gigs -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Gigcreate" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Plus File Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm1 14h-3v3h-2v-3H7v-2h3v-3h2v3h3v2z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Create Gigs</span>
+                    </a>
+                </li>
+
+                <!-- Manage Gigs -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="ManageGigs" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- List Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 10h15v2H4v-2zm0-4h15v2H4V6zm0 8h15v2H4v-2zm0 4h15v2H4v-2z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Manage Gigs</span>
+                    </a>
+                </li>
+
+                <hr />
+
+                <!-- State -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Stats" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Status Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 24 24">
+                                <path d="M3 3v18h18v-2H5V3H3zm6 5v10h2V8H9zm4 4v6h2v-6h-2zm4-4v10h2V8h-2z" />
+                            </svg>
+
+                        </div>
+                        <span class="nav-link-text ms-1">State</span>
+                    </a>
+                </li>
+
+                <!-- Payments -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Payment" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Payments Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 7H3V5h18v2zm0 4H3v8h18v-8zM5 15h2v2H5v-2z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Payments</span>
+                    </a>
+                </li>
+
+                <!-- Orders -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Order" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Orders Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45C5.11 15.37 5 15.68 5 16c0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03L21 6H5.21L4.27 4H1zm16 16c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Orders</span>
+                    </a>
+                </li>
+
+                <hr />
+
+                <!-- Logout -->
+                <li class="nav-item">
+                    <a class="nav-link active" asp-action="Logout" asp-controller="Freelance">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <!-- Logout Icon -->
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 13v-2H7V8l-5 4 5 4v-3h9zm3-10H5c-1.1 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" />
+                            </svg>
+                        </div>
+                        <span class="nav-link-text ms-1">Logout</span>
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+    </aside>
+    <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg ">
+        <!-- Navbar -->
+        <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl" id="navbarBlur" navbar-scroll="true">
+            <div class="container-fluid py-1 px-3">
+                <div class="collapse navbar-collapse mt-sm-0 mt-2 me-md-0 me-sm-4" id="navbar">
+
+                    <ul class="navbar-nav  justify-content-end">
+                        <li class="nav-item d-xl-none ps-3 d-flex align-items-center">
+                            <a href="javascript:;" class="nav-link text-body p-0" id="iconNavbarSidenav">
+                                <div class="sidenav-toggler-inner">
+                                    <i class="sidenav-toggler-line"></i>
+                                    <i class="sidenav-toggler-line"></i>
+                                    <i class="sidenav-toggler-line"></i>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- End Navbar -->
+        <div class="container-fluid py-4">
+            @RenderBody()
+            @if (!chatbox)
+            {
+                <a asp-action="chatbox" asp-controller="Freelance">
+                    <div class="chat-message-toggle">
+                        <div class="chat-icon">
+                            <i class="bi bi-chat-dots-fill"></i>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    </main>
+
+    <script>
+        const msg = document.getElementById('message');
+        const closeBtn = document.querySelector('.fixed-msg .close-btn');
+
+        // Fade out manually on close click
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                msg.style.animation = 'slideDownFade 0.5s forwards';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 500);
+            });
+        }
+
+        // Auto hide after 4 seconds
+        if (msg) {
+            setTimeout(() => {
+                msg.style.animation = 'slideDownFade 0.5s forwards';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 500);
+            }, 4000);
+        }
+    </script>
+
+    <!--   Core JS Files   -->
+    <script src="~/admin_assets/js/core/popper.min.js"></script>
+    <script src="~/admin_assets/js/core/bootstrap.min.js"></script>
+    <script src="~/admin_assets/js/plugins/perfect-scrollbar.min.js"></script>
+    <script src="~/admin_assets/js/plugins/smooth-scrollbar.min.js"></script>
+    <script>
+        var win = navigator.platform.indexOf('Win') > -1;
+        if (win && document.querySelector('#sidenav-scrollbar')) {
+            var options = {
+                damping: '0.5'
+            }
+            Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+        }
+    </script>
+    <!-- Github buttons -->
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
+    <script src="~/admin_assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>

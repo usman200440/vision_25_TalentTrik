@@ -1,0 +1,120 @@
+﻿@model Vision_2025__GigHire_.Models.Job_Owner.Job_Posting
+@using Vision_2025__GigHire_.Models.Job_Owner
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+    var company = (Job_Profile)TempData["profile"];
+    var responsibility = (List<Job_Responsibilities>)TempData["responsibilities"];
+    var skill = (List<Job_Keyword>)TempData["skills"];
+    var applied = Convert.ToBoolean(TempData["disable"] ?? false);
+}
+
+
+
+  <div class="grid-container">
+    <!-- Left: Company Info -->
+    <div class="company-box">
+      <div class="logo-wrapper">
+        <img src="~/company_logos/@company.CompanyLogo" alt="Company Logo">
+      </div>
+
+  <h2>@company.CompanyName</h2>
+      <div class="info-item"><p><strong>Field:</strong> @company.FieldName</p></div>
+      <div class="info-item"><p><strong>Company Address:</strong> @company.Address</p></div>
+      <div class="info-item"><p><strong>Contact:</strong> @Model.Contact</p></div>
+      <div class="info-item"><p><strong>Email:</strong> @Model.Email</p></div>
+      <div class="info-item"><p><strong>Website:</strong> <a href="@company.Website_Link" target="_blank">@company.CompanyName</a></p></div>
+    </div>
+
+    <!-- Right: Job Details -->
+    <div class="job-box">
+        @if (Model.ApplyingLastDate < DateTime.Now)
+        {
+            <span style="display:inline-block; color: white; background-color: red; padding: 5px 10px; border-radius: 6px; font-weight: bold; margin-bottom:10px;">
+                Job Time Ended
+            </span>
+        }
+
+
+      <h1>@Model.Title - @Model.JobType</h1>
+      <p><strong>Interview Location:</strong> @Model.Address, @Model.City, @Model.Country</p>
+      <p><strong>Salary:</strong> @Model.Salary $ / month</p>
+      <p><strong>Gender:</strong> @Model.Gender</p>
+      <p><strong>Posted On:</strong> @Model.PostedOn</p>
+      <p><strong>Apply Before:</strong> @Model.ApplyingLastDate</p>
+
+      <div class="section-title-detail">Job Description</div>
+      <p>
+      @Model.Description 
+      </p>
+
+      @{
+          if(responsibility.Count>0)
+          {
+              <div class="section-title-detail">Responsibilities</div>
+              <ul>
+                    @{
+                        foreach(var r in responsibility)
+                        {
+                            <li>@r.responisbilites</li>
+                        }
+                    }
+        
+                </ul>
+            }
+        }
+
+
+        @{
+            if (skill.Count > 0)
+            {
+                <div class="section-title-detail">Skills Required</div>
+                <div class="job-keywords">
+                    @{
+                        foreach (var s in skill)
+                        {
+                            <span class="keyword-badge">@s.Keyword</span>
+                        }
+                    }
+                </div>
+            }
+        }
+        <br />
+        <!-- Button Row -->
+        <div class="w-100 text-end">
+            <a href="#" class="btn bg-primary text-white btn-outline-primary @(applied ? "disabled-link" : "")" data-bs-toggle="modal" data-bs-target="#applyModal">@(applied ? "Applied" : "Apply Now")</a>
+            <a href="https://wa.me/?text=Check%20out%20this%20job%20posting!" target="_blank" class="btn bg-success text-white btn-outline-success">Share Job</a>
+        </div>
+
+     
+        <div class="modal fade bottom-modal" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered modal-bottom">
+                <div class="modal-content rounded-top">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-dark" id="applyModalLabel">Apply for this Job</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Your Form Starts Here -->
+                    <div class="modal-body">
+                        <form asp-action="job_applying" asp-controller="Client" asp-route-id="@Model.Id" enctype="multipart/form-data">
+                            <div class="vip-input-wrapper">
+                                <input type="url" name="portfolio" class="vip-input" placeholder="Portfolio Link (Optional)" />
+                                <input type="url" name="linkedin" class="vip-input" placeholder="LinkedIn Profile Link (Optional)" />
+                            </div>
+
+
+                            <button type="submit" class="btn btn-primary bt-p w-100">Submit Application</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+  
+
+
+    </div>
+  </div>
+  <hr />
+

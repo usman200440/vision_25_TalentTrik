@@ -1,0 +1,114 @@
+﻿@model IEnumerable<Vision_2025__GigHire_.Models.Freelance_Owner.GigPackage>
+@{
+    Layout = "~/Views/Shared/FreelanceLayout.cshtml";
+}
+
+<style>
+    .gig-card {
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f8faff, #eef3fb);
+        transition: all 0.3s ease-in-out;
+        overflow: hidden;
+    }
+
+        .gig-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 86, 179, 0.25);
+        }
+
+    .gig-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0d6efd;
+        border-bottom: 2px solid #0d6efd;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+
+    .gig-input {
+        border: 2px solid #d0d7f5;
+        border-radius: 10px;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .gig-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 6px rgba(13, 110, 253, 0.4);
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: #0d3c85;
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="mb-4 text-primary">Manage Gig Packages</h4>
+    <form method="post" asp-action="UpdatePackages" id="packageForm">
+        <div class="row">
+            @for (int i = 0; i < 3; i++)
+            {
+                var package = Model.ElementAtOrDefault(i);
+                var packageName = i == 0 ? "Basic" : i == 1 ? "Standard" : "Premium";
+                <div class="col-md-4">
+                    <div class="card gig-card shadow-lg mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title text-center gig-title">@packageName Package</h5>
+
+                            <input type="hidden" name="Packages[@i].PackageId" value="@package?.PackageId" />
+                            <input type="hidden" name="Packages[@i].PackageName" value="@packageName" />
+
+                            <!-- Delivery Days -->
+                            <div class="mb-3">
+                                <label class="form-label">@packageName Delivery Days</label>
+                                <input name="Packages[@i].DeliveryDays" class="form-control gig-input"
+                                       type="number" min="1" value="@package?.DeliveryDays" required />
+                            </div>
+
+                            <!-- Revisions -->
+                            <div class="mb-3">
+                                <label class="form-label">@packageName Revisions</label>
+                                <input name="Packages[@i].Revision" class="form-control gig-input"
+                                       type="number" min="1" value="@package?.Revision" required />
+                            </div>
+
+                            <!-- Price -->
+                            <div class="mb-3">
+                                <label class="form-label">@packageName Price ($)</label>
+                                <input name="Packages[@i].Price" class="form-control gig-input price-input"
+                                       type="number" min="5" step="1" value="@package?.Price" required
+                                       data-package="@packageName" />
+                            </div>
+
+                            <!-- Features -->
+                            <div class="mb-3">
+                                <label class="form-label">@packageName Features</label>
+                                <textarea name="Packages[@i].Features" rows="3"
+                                          class="form-control gig-input" required>@package?.Features</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center mb-4">
+            <button type="submit" class="btn btn-success px-5">Save Changes</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('packageForm').addEventListener('submit', function (e) {
+        const prices = document.querySelectorAll('.price-input');
+        let basic = parseFloat(prices[0].value);
+        let standard = parseFloat(prices[1].value);
+        let premium = parseFloat(prices[2].value);
+
+        if (!(basic <= standard && standard <= premium)) {
+            e.preventDefault();
+            alert("⚠️ Price order must be: Basic ≤ Standard ≤ Premium");
+        }
+    });
+</script>

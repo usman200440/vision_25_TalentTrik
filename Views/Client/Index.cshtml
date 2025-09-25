@@ -1,0 +1,510 @@
+﻿@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+
+<main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-content" data-aos="fade-up" data-aos-delay="200">
+                        <div class="company-badge mb-4">
+                            <i class="bi bi-gear-fill me-2"></i>
+                            Choose your desired career!
+                        </div>
+
+                        <h1 class="mb-4">
+                            Search <br>
+                            Apply &<br>
+                            <span class="accent-text">Kickstart you Career</span>
+                        </h1>
+
+                        <p class="mb-4 mb-md-5">
+                            Apply to companies of your choice and get hands-on valuable experience or hire employees that bring value to your company.
+                        </p>
+
+                        <div class="hero-buttons d-flex">
+                            <div>
+                                <a class="btn btn-primary me-0 me-sm-2 mx-1" asp-action="GigIndex" asp-controller="Client">Visit Gigs</a>
+                                <!-- <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8"  class="btn btn-link mt-2 mt-sm-0 glightbox">
+                                  <i class="bi bi-play-circle me-1"></i>
+                                  Play Video
+                                </a> -->
+                            </div>
+                            <div>
+                                <a class="btn btn-primary bg-white text-primary border-primary border-2 me-0 me-sm-2 mx-1"
+                                   asp-action="Job" asp-controller="Client">
+                                    Visit Jobs
+                                </a>
+
+                                <!-- Agar video ka button chahiye ho to uncomment kar sakte ho -->
+                                <!--
+                                <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8"
+                                   class="btn btn-link mt-2 mt-sm-0 glightbox">
+                                    <i class="bi bi-play-circle me-1"></i>
+                                    Play Video
+                                </a>
+                                -->
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="hero-image" data-aos="zoom-out" data-aos-delay="300">
+                        <img src="~/client_assets/assets/img/illustration-1.webp" alt="Hero Image" class="img-fluid">
+
+                        <!-- <div class="customers-badge">
+                          <div class="customer-avatars">
+                            <img src="~/client_assets/assets/img/avatar-1.webp" alt="Customer 1" class="avatar">
+                            <img src="~/client_assets/assets/img/avatar-2.webp" alt="Customer 2" class="avatar">
+                            <img src="~/client_assets/assets/img/avatar-3.webp" alt="Customer 3" class="avatar">
+                            <img src="~/client_assets/assets/img/avatar-4.webp" alt="Customer 4" class="avatar">
+                            <img src="~/client_assets/assets/img/avatar-5.webp" alt="Customer 5" class="avatar">
+                            <span class="avatar more">12+</span>
+                          </div>
+                          <p class="mb-0 mt-2">12,000+ lorem ipsum dolor sit amet consectetur adipiscing elit</p>
+                        </div> -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="row stats-row gy-4 mt-5" data-aos="fade-up" data-aos-delay="500">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Interships</h4>
+                            <p class="mb-0">for young students</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-briefcase"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Permanant Positions</h4>
+                            <p class="mb-0">have a stable career</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Excellent Employees</h4>
+                            <p class="mb-0">Boost your company</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-award"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>International Opportunities</h4>
+                            <p class="mb-0">Grow abroad</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section><!-- /End Of Hero Section -->
+    <!-- About Section -->
+    <section id="about" class="about section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4 align-items-center justify-content-between">
+
+                <div class="col-xl-5" data-aos="fade-up" data-aos-delay="200">
+                    <span class="about-meta">MORE ABOUT US</span>
+                    <h2 class="about-title">Unimagineable Opportunities</h2>
+                    <p class="about-description">We bring you the best opportunities to enhance youyr skills, get hands-n valueable experience and work at national & International level. <br> Or if you own a business, connect with people that bring real value to your company.</p>
+
+                    <div class="row feature-list-wrapper">
+                        <div class="col-md-6">
+                            <ul class="feature-list">
+                                <li><i class="bi bi-check-circle-fill"></i> Career Opportunities</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Valueable Connections</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Internship Opportunities</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="feature-list">
+                                <li><i class="bi bi-check-circle-fill"></i> Gerow Your Business</li>
+                                <li><i class="bi bi-check-circle-fill"></i> international Recoginition</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Free Account</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- <div class="info-wrapper">
+                      <div class="row gy-4">
+                        <div class="col-lg-5">
+                          <div class="profile d-flex align-items-center gap-3">
+                            <img src="~/client_assets/assets/img/avatar-1.webp" alt="CEO Profile" class="profile-image">
+                            <div>
+                              <h4 class="profile-name">Mario Smith</h4>
+                              <p class="profile-position">CEO &amp; Founder</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-lg-7">
+                          <div class="contact-info d-flex align-items-center gap-2">
+                            <i class="bi bi-telephone-fill"></i>
+                            <div>
+                              <p class="contact-label">Call us anytime</p>
+                              <p class="contact-number">+123 456-789</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div> -->
+                </div>
+
+                <div class="col-xl-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="image-wrapper">
+                        <div class="images position-relative" data-aos="zoom-out" data-aos-delay="400">
+                            <img src="~/client_assets/assets/img/about-5.webp" alt="Business Meeting" class="img-fluid main-image rounded-4">
+                            <img src="~/client_assets/assets/img/about-2.webp" alt="Team Discussion" class="img-fluid small-image rounded-4">
+                        </div>
+                        <div class="experience-badge floating">
+                            <h3>15+ <span>Years</span></h3>
+                            <p>Of experience in business service</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section><!-- End Of About Section -->
+    <!-- Features Section -->
+    <section id="features" class="features section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Why Talentrik?</h2>
+            <p>Because we unite talent, opportunity, and simplicity — all in one platform.</p>
+        </div><!-- End Section Title -->
+
+        <div class="container">
+
+            <div class="d-flex justify-content-center">
+                <ul class="nav nav-tabs" data-aos="fade-up" data-aos-delay="100">
+
+                    <li class="nav-item">
+                        <a class="nav-link active show" data-bs-toggle="tab" data-bs-target="#features-tab-1">
+                            <h4>Freelance</h4>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" data-bs-target="#features-tab-2">
+                            <h4>Job Portal</h4>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" data-bs-target="#features-tab-3">
+                            <h4>Resume Builder</h4>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="tab-content" data-aos="fade-up" data-aos-delay="200">
+
+                <!-- Freelance Tab -->
+                <div class="tab-pane fade active show" id="features-tab-1">
+                    <div class="row">
+                        <div class="col-lg-6 order-2 order-lg-1 mt-3 mt-lg-0 d-flex flex-column justify-content-center">
+                            <h3>Work Your Way</h3>
+                            <p class="fst-italic">
+                                As a freelancer, showcase your skills, connect with clients, and deliver services on your terms.
+                            </p>
+                            <ul>
+                                <li><i class="bi bi-check2-all"></i> <span>Create your gig and get discovered.</span></li>
+                                <li><i class="bi bi-check2-all"></i> <span>Work remotely and get paid securely.</span></li>
+                                <li><i class="bi bi-check2-all"></i> <span>Build a professional portfolio.</span></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-6 order-1 order-lg-2 text-center">
+                            <img src="~/client_assets/assets/img/features-illustration-1.webp" alt="" class="img-fluid">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Portal Tab -->
+                <div class="tab-pane fade" id="features-tab-2">
+                    <div class="row">
+                        <div class="col-lg-6 order-2 order-lg-1 mt-3 mt-lg-0 d-flex flex-column justify-content-center">
+                            <h3>Find Your Dream Job</h3>
+                            <p class="fst-italic">
+                                Explore job opportunities from trusted companies and apply directly through Talentrik.
+                            </p>
+                            <ul>
+                                <li><i class="bi bi-check2-all"></i> <span>Browse job listings tailored to your field.</span></li>
+                                <li><i class="bi bi-check2-all"></i> <span>Connect with employers locally & globally.</span></li>
+                                <li><i class="bi bi-check2-all"></i> <span>Apply with a single click using your profile.</span></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-6 order-1 order-lg-2 text-center">
+                            <img src="~/client_assets/assets/img/features-illustration-2.webp" alt="" class="img-fluid">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resume Builder Tab -->
+                <div class="tab-pane fade" id="features-tab-3">
+                    <div class="row">
+                        <div class="col-lg-6 order-2 order-lg-1 mt-3 mt-lg-0 d-flex flex-column justify-content-center">
+                            <h3>Build a Standout Resume</h3>
+                            <p class="fst-italic">
+                                Easily create a professional resume using our step-by-step builder.
+                            </p>
+                        </div>
+                        <div class="col-lg-6 order-1 order-lg-2 text-center">
+                            <img src="~/client_assets/assets/img/features-illustration-3.webp" alt="" class="img-fluid">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+    <section id="features-cards" class="features-cards section">
+        <div class="container">
+            <div class="row gy-4">
+
+                <!-- Trusted by Top Employers -->
+                <div class="col-xl-3 col-md-6" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="feature-box orange">
+                        <i class="bi bi-building-check"></i>
+                        <h4>Trusted by Employers</h4>
+                        <p>Connect with verified companies and reliable clients from around the world.</p>
+                    </div>
+                </div>
+
+                <!-- Dual Role Access -->
+                <div class="col-xl-3 col-md-6" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="feature-box blue">
+                        <i class="bi bi-person-arms-up"></i>
+                        <h4>Freelance & Job Portal</h4>
+                        <p>Whether you’re a job seeker or freelancer — explore opportunities your way.</p>
+                    </div>
+                </div>
+
+                <!-- Resume Builder Advantage -->
+                <div class="col-xl-3 col-md-6" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="feature-box green">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <h4>Smart Resume Builder</h4>
+                        <p>Create a modern, professional resume in minutes and apply with confidence.</p>
+                    </div>
+                </div>
+
+                <!-- Privacy & Data Protection -->
+                <div class="col-xl-3 col-md-6" data-aos="zoom-in" data-aos-delay="400">
+                    <div class="feature-box red">
+                        <i class="bi bi-lock-fill"></i>
+                        <h4>Secure & Private</h4>
+                        <p>Your data is protected. We prioritize your privacy in all features and services.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="call-to-action" class="call-to-action section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+            <div class="row content justify-content-center align-items-center position-relative">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-4 mb-4">Clarify Your Doubts!</h2>
+                    <p class="mb-4">If you have any queries related to <strong>Talentrik</strong>, feel free to connect with our AI chatbot.</p>
+                    <a class="btn-getstarted" style="color: cornflowerblue; background:white ; padding:10px ; border-radius:30px" asp-action="Chatbot" asp-controller="Client">Chat with AI</a>
+                </div>
+            </div>
+        </div>
+
+
+    </section><!-- /Call To Action Section -->
+    <!-- Clients Section -->
+    <section id="clients" class="clients section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="swiper init-swiper">
+                <script type="application/json" class="swiper-config">
+                    {
+                      "loop": true,
+                      "speed": 600,
+                      "autoplay": {
+                        "delay": 5000
+                      },
+                      "slidesPerView": "auto",
+                      "pagination": {
+                        "el": ".swiper-pagination",
+                        "type": "bullets",
+                        "clickable": true
+                      },
+                      "breakpoints": {
+                        "320": {
+                          "slidesPerView": 2,
+                          "spaceBetween": 40
+                        },
+                        "480": {
+                          "slidesPerView": 3,
+                          "spaceBetween": 60
+                        },
+                        "640": {
+                          "slidesPerView": 4,
+                          "spaceBetween": 80
+                        },
+                        "992": {
+                          "slidesPerView": 6,
+                          "spaceBetween": 120
+                        }
+                      }
+                    }
+                </script>
+                <div class="swiper-wrapper align-items-center">
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-1.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-2.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-3.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-4.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-5.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-6.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-7.png" class="img-fluid" alt=""></div>
+                    <div class="swiper-slide"><img src="~/client_assets/assets/img/clients/client-8.png" class="img-fluid" alt=""></div>
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+
+        </div>
+
+    </section><!-- /Clients Section -->
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials section light-background">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Meet the Minds Behind Talentrik</h2>
+            <p>Here’s what our founders have to say!</p>
+        </div><!-- End Section Title -->
+
+        <div class="container">
+
+            <div class="row g-5">
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="testimonial-item">
+                        <h3>Usman Ahmed</h3>
+                        <h4>Backend Developer</h4>
+                        <div class="stars">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p>
+                            <i class="bi bi-quote quote-icon-left"></i>
+                            <span>We built Talentrik to bridge the gap between freelancers, job seekers, and recruiters — all in one platform.</span>
+                            <i class="bi bi-quote quote-icon-right"></i>
+                        </p>
+                    </div>
+                </div><!-- End testimonial item -->
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="testimonial-item">
+                        <h3>Khushnood</h3>
+                        <h4>Frontend Developer</h4>
+                        <div class="stars">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p>
+                            <i class="bi bi-quote quote-icon-left"></i>
+                            <span>Our goal was to craft a user-friendly interface that makes job hunting and talent discovery easier than ever.</span>
+                            <i class="bi bi-quote quote-icon-right"></i>
+                        </p>
+                    </div>
+                </div><!-- End testimonial item -->
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="testimonial-item">
+                        <h3>Aisha</h3>
+                        <h4>Frontend Developer</h4>
+                        <div class="stars">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p>
+                            <i class="bi bi-quote quote-icon-left"></i>
+                            <span>Talentrik empowers users to showcase their talent, connect professionally, and grow globally.</span>
+                            <i class="bi bi-quote quote-icon-right"></i>
+                        </p>
+                    </div>
+                </div><!-- End testimonial item -->
+
+            </div>
+
+        </div>
+
+    </section>
+    <!-- End Testimonials Section -->
+    <!-- Stats Section -->
+
+    <section class="faq-9 faq section light-background" id="faq">
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-5" data-aos="fade-up">
+                    <h2 class="faq-title">Have a question? Check out the FAQ</h2>
+                    <div class="faq-arrow d-none d-lg-block" data-aos="fade-up" data-aos-delay="200">
+                        <!-- SVG arrow remains unchanged -->
+                    </div>
+                </div>
+
+                <div class="col-lg-7" data-aos="fade-up" data-aos-delay="300">
+                    <div class="faq-container">
+
+                        <div class="faq-item faq-active">
+                            <h3>What is Talentrik?</h3>
+                            <div class="faq-content">
+                                <p>Talentrik is a unified platform that combines the power of three systems — a freelance marketplace, a job portal, and a resume builder — to help individuals connect with opportunities in one place.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div><!-- End Faq item-->
+
+                        <div class="faq-item">
+                            <h3>Who are the owners of Talentrik?</h3>
+                            <div class="faq-content">
+                                <p>Talentrik is proudly developed and owned by Usman, Khushnood, and Aisha.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div><!-- End Faq item-->
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>

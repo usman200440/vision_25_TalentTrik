@@ -1,0 +1,158 @@
+﻿@using Vision_2025__GigHire_.Models.Client
+@model Vision_2025__GigHire_.Models.Client.ResumeModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    var templates = (List<ResumeTemplate>)TempData["template"];
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+<link href="~/resume/resume.css" rel="stylesheet" />
+
+<section class="section hero">
+<div class="form-container">
+    <div class="page-header">
+        <h1>Create Your Resume</h1>
+        <p>Fill in your details and choose a design</p>
+    </div>
+
+    <form asp-action="GenerateResume" method="post" onsubmit="return validateTemplateSelection()">
+        <!-- Basic Info -->
+        <div class="form-grid">
+                <div><label>Full Name:</label><input asp-for="FullName" data-aos="zoom-out" data-aos-delay="500" required /></div>
+                <div><label>Email:</label><input asp-for="Email" data-aos="zoom-in" data-aos-delay="500" type="email" required /></div>
+                <div><label>Phone:</label><input asp-for="Phone" data-aos="zoom-out" data-aos-delay="500" required /></div>
+                <div><label>LinkedIn Link:</label><input asp-for="LinkedIn_Link" data-aos="zoom-in" data-aos-delay="500" /></div>
+        </div>
+
+        <!-- Objective / About -->
+        <div class="form-grid">
+            <div style="grid-column: span 3;">
+                <label>Objective:</label>
+                    <textarea asp-for="Objective" id="objective" minlength="10" maxlength="500" oninput="updateCounterAndValidate('objective')" data-aos="zoom-out" data-aos-delay="500"></textarea>
+                <div class="char-counter"><span id="objective-count">0</span> / 500</div>
+                <div class="error-message" id="objective-error"></div>
+            </div>
+            <div style="grid-column: span 3;">
+                <label>About:</label>
+                    <textarea asp-for="About" id="about" minlength="10" maxlength="500" oninput="updateCounterAndValidate('about')" data-aos="zoom-in" data-aos-delay="500"></textarea>
+                <div class="char-counter"><span id="about-count">0</span> / 500</div>
+                <div class="error-message" id="about-error"></div>
+            </div>
+        </div>
+
+        <!-- Skills / Technical / Education / Experience -->
+        <div class="grid-section">
+            <div class="grid-box">
+                <label>Skills:</label>
+                <div id="skills-container"><input name="Skills" /></div>
+                    <button type="button" class="add-btn" onclick="addInput('skills-container', 'Skills')" data-aos="zoom-out" data-aos-delay="500">Add More</button>
+            </div>
+            <div class="grid-box">
+                <label>Technical Skills:</label>
+                <div id="techskills-container"><input name="TechnicalSkills" /></div>
+                    <button type="button" class="add-btn" onclick="addInput('techskills-container', 'TechnicalSkills')" data-aos="zoom-in" data-aos-delay="500">Add More</button>
+            </div>
+            <div class="grid-box">
+                <label>Education:</label>
+                <div id="education-container"><input name="Education" /></div>
+                    <button type="button" class="add-btn" onclick="addInput('education-container', 'Education')" data-aos="zoom-out" data-aos-delay="500">Add More</button>
+            </div>
+            <div class="grid-box">
+                <label>Experience:</label>
+                <div id="experience-container"><input name="Experience" /></div>
+                    <button type="button" class="add-btn" onclick="addInput('experience-container', 'Experience')" data-aos="zoom-in" data-aos-delay="500">Add More</button>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div style="margin-bottom: 30px;">
+            <label>Projects:</label>
+            <div id="projects-container">
+                <div class="project-item">
+                        <input name="Projects[0].ProjectName" placeholder="Project Name" data-aos="zoom-out" data-aos-delay="500" />
+                        <input name="Projects[0].GitHubLink" placeholder="GitHub Link" data-aos="zoom-in" data-aos-delay="500" />
+                        <textarea name="Projects[0].Description" placeholder="Description" data-aos="zoom-out" data-aos-delay="500"></textarea>
+                </div>
+            </div>
+            <button type="button" class="add-btn" onclick="addProject()">Add More Project</button>
+        </div>
+
+        <!-- Resume Template Selection -->
+            <label style="font-weight:600; color:#2c3e50;">Select Resume Design:</label>
+            <div class="image-select-wrapper">
+                <div class="image-select-row">
+                    @{
+                        foreach(var t in templates)
+                        {
+                            <label class="image-option">
+                                <input type="radio" name="SelectedTemplate" value="@t.template_id" />
+                                <img src="~/templates/@t.template_images" alt="Template 1" />
+                            </label>
+                        }
+                    }
+                   
+
+                </div>
+            </div>
+        <div style="text-align:center; margin-top:30px;">
+            <button type="submit" class="btn">Generate PDF</button>
+        </div>
+    </form>
+</div>
+</section>
+<script>
+    function addInput(containerId, fieldName) {
+        const input = document.createElement("input");
+        input.name = fieldName;
+        input.className = "form-control";
+        input.style.marginTop = "10px";
+        document.getElementById(containerId).appendChild(input);
+    }
+
+    let projectCount = 1;
+    function addProject() {
+        const container = document.getElementById("projects-container");
+        const div = document.createElement("div");
+        div.className = "project-item";
+        div.innerHTML =
+            `<input name="Projects[${projectCount}].ProjectName" placeholder="Project Name" />
+                 <input name="Projects[${projectCount}].GitHubLink" placeholder="GitHub Link" />
+                 <textarea name="Projects[${projectCount}].Description" placeholder="Description"></textarea>`;
+        container.appendChild(div);
+        projectCount++;
+    }
+
+    function validateTemplateSelection() {
+        const templates = document.getElementsByName("SelectedTemplate");
+        for (let i = 0; i < templates.length; i++) {
+            if (templates[i].checked) return true;
+        }
+        alert("Please select a resume design before submitting.");
+        return false;
+    }
+
+    function updateCounterAndValidate(fieldId) {
+        const field = document.getElementById(fieldId);
+        const countSpan = document.getElementById(`${fieldId}-count`);
+        const errorDiv = document.getElementById(`${fieldId}-error`);
+        const len = field.value.length;
+
+        countSpan.textContent = len;
+        if (len === 0) {
+            errorDiv.textContent = "";
+            return;
+        }
+
+        if (len < 10) {
+            errorDiv.textContent = "Minimum 10 characters required.";
+        } else if (len > 500) {
+            errorDiv.textContent = "Maximum 500 characters allowed.";
+        } else {
+            errorDiv.textContent = "";
+        }
+    }
+
+    updateCounterAndValidate('objective');
+    updateCounterAndValidate('about');
+</script>

@@ -1,0 +1,178 @@
+﻿@model IEnumerable<Vision_2025__GigHire_.Models.Freelance_Owner.Order>
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+<section class="hero section">
+    @if (!Model.Any())
+    {
+        <div class="alert alert-danger text-center shadow-sm p-3">
+            🚫 No orders found!
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-lg rounded">
+            <table class="table table-striped table-hover align-middle text-center">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>Gig Title</th>
+                        <th>Description</th>
+                        <th>Project File</th>
+                        <th>Video</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        var firstVideo = o.orderitems?.FirstOrDefault()?.mp4_Url;
+                        var rarFile = o.orderitems?.FirstOrDefault()?.Rar_Url;
+                        var videoModalId = $"videoModal_{o.OrderId}";
+                        var videoModalId_label = $"videoModal_{o.OrderId}_Label";
+                        var reviewModalId = $"reviewModal_{o.OrderId}";
+                        var reviewModalId_Label = $"reviewModal_{o.OrderId}_label";
+                        <tr>
+                            <!-- Gig Title -->
+                            <td class="fw-bold">@o.Gig.Title</td>
+
+                            <!-- Short Description -->
+                            <td>
+                                @{
+                                    var words = o.Gig.Description?.Split(' ');
+                                    var shortDesc = words != null && words.Length > 3
+                                    ? string.Join(" ", words.Take(3)) + "..."
+                                    : o.Gig.Description;
+                                }
+                                @shortDesc
+                            </td>
+
+                            <!-- RAR Download -->
+                            <td>
+                                @if (!string.IsNullOrEmpty(rarFile))
+                                {
+                                    if (o.Status == "completed")
+                                    {
+                                        <a href="@Url.Content(rarFile)" download class="btn bg-primary text-white btn-sm">⬇ Download</a>
+                                    }
+                                    else if (o.Status == "rejected")
+                                    {
+                                        <span class="badge bg-danger">Rejected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Pending</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pending</span>
+                                }
+                            </td>
+
+                            <!-- Video Watch -->
+                            <td>
+                                @if (!string.IsNullOrEmpty(firstVideo))
+                                {
+                                    <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#@videoModalId">
+                                        ▶ Watch
+                                    </button>
+
+                                    <!-- Video Modal -->
+                                    <div class="modal fade" id="@videoModalId" tabindex="-1" aria-labelledby="@videoModalId_label" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="@videoModalId_label">@o.Gig.Title - Video</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <video controls style="width:100%;">
+                                                        <source src="@Url.Content(firstVideo)" type="video/mp4">
+                                                        Your browser does not support video playback.
+                                                    </video>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pending</span>
+                                }
+                            </td>
+
+                            <!-- Status -->
+                            <td>
+                                @if (o.Status == "completed")
+                                {
+                                    <span class="badge bg-success px-3 py-2">@o.Status</span>
+                                }
+                                else if (o.Status == "rejected")
+                                {
+                                    <span class="badge bg-danger px-3 py-2">@o.Status</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary px-3 py-2">Pending</span>
+                                }
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <a class="btn bg-success text-white btn-sm"
+                                   asp-action="Gig_detail"
+                                   asp-controller="Client"
+                                   asp-route-id="@o.Gig.GigId">
+                                    View Gig
+                                </a>
+
+                                @if (o.Status == "completed")
+                                {
+                                    <button class="btn bg-primary text-white btn-sm" data-bs-toggle="modal" data-bs-target="#@reviewModalId">
+                                        Review
+                                    </button>
+
+                                    <!-- Review Modal -->
+                                    <div class="modal fade" id="@reviewModalId" tabindex="-1" aria-labelledby="@reviewModalId_Label" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="@reviewModalId_Label">Review for @o.Gig.Title</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form asp-action="SubmitReview" asp-controller="Client" method="post">
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="orderId" value="@o.OrderId" />
+                                                        <div class="mb-3">
+                                                            <textarea class="form-control" name="reviewText" rows="4" placeholder="Write your review..."></textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn bg-secondary text-white" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn bg-success text-white">Submit Review</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<script>
+    // Pause video on modal close
+    document.querySelectorAll('.modal').forEach(function (modal) {
+        modal.addEventListener('hidden.bs.modal', function () {
+            let video = modal.querySelector('video');
+            if (video) video.pause();
+        });
+    });
+</script>

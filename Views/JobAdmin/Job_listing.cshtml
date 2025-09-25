@@ -1,0 +1,50 @@
+﻿@model List<Vision_2025__GigHire_.Models.Job_Owner.Job_Posting>
+@{
+    Layout = "~/Views/Shared/JobLayout.cshtml";
+}
+<div class="main-content-placeholder">
+    <h2 class="mb-4">Your Posted Jobs</h2>
+    <ul>
+        <li><i class="fa-solid fa-calendar-times action-icon text-warning"></i> - Use for <b>Job Expiry</b></li>
+        <li><i class="fa-solid fa-trash-alt action-icon text-danger"></i> - Use for <b>Delete a Job</b></li>
+</ul>
+    <div class="row g-4">
+      @foreach (var job in Model)
+{
+    <div class="col-12 col-md-6">
+        <div class="job-card" style="cursor: default;"> <!-- Remove pointer -->
+            <div class="job-card-header d-flex justify-content-between">
+                <div>
+                            <div class="job-card-title">@job.Title @if (job.status == "expire")
+                                {
+                                    <span> - (<span class="text-danger">Expired</span>)</span>
+                                }
+                                </div>
+                    <div class="job-card-company">@job.Profile.CompanyName</div>
+                    <div class="job-card-location">@job.City, @job.Country</div>
+                </div>
+                <div class="job-card-actions">
+                        <a href="@Url.Action("Delete_Job", "JobAdmin", new { id = job.Id })" class="text-danger" onclick="return confirm('Are you sure you want to delete this job?');">
+                        <i class="fa-solid fa-trash-alt action-icon"></i>
+                    </a>
+                            <a href="@Url.Action("Expire_Job", "JobAdmin", new { id = job.Id })" class="text-warning" onclick="return confirm('Are you sure you want to expire this job?');">
+                                <i class="fa-solid fa-calendar-times action-icon"></i>
+                            </a>
+
+                </div>
+            </div>
+            <div class="job-card-salary">
+                $ @job.Salary.ToString("N0") / month
+            </div>
+
+            <!-- Button Row -->
+            <div class="d-flex justify-content-between mt-2">
+                <a asp-action="Job_Candidates" asp-controller="JobAdmin" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary w-50 me-1">Candidates</a>
+                <a asp-action="Shortlisted_Candidates" asp-controller="JobAdmin" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary w-50 me-1">Shortlisted</a>
+            </div>
+        </div>
+    </div>
+}
+
+    </div>
+</div>

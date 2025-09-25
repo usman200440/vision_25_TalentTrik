@@ -1,0 +1,253 @@
+body {
+    background: white !important; /* Light greyish-blue */
+}
+
+
+/* Chat Container */
+.chatbot-container {
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 80vh;
+}
+
+    /* Scrollbar */
+    .chatbot-container::-webkit-scrollbar,
+    #chat-box::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chatbot-container::-webkit-scrollbar-thumb,
+    #chat-box::-webkit-scrollbar-thumb {
+        background-color: rgba(0,0,0,0.2);
+        border-radius: 4px;
+    }
+
+    .chatbot-container::-webkit-scrollbar-track,
+    #chat-box::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+/* Chat Box */
+#chat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    padding: 10px 6px;
+    scroll-behavior: smooth;
+}
+
+/* Messages */
+.message {
+    display: flex;
+    width: 100%;
+}
+
+/* Bubble Common Style */
+.bubble {
+    max-width: 70%;
+    padding: 14px 20px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    display: inline-block;
+}
+
+/* User Message */
+.message.user {
+    justify-content: flex-end;
+}
+
+    .message.user .bubble {
+        background-color: #007bff;
+        color: white;
+        border-bottom-right-radius: 4px;
+        margin-left: auto;
+    }
+
+/* Bot Message */
+.message.bot {
+    justify-content: flex-start;
+}
+
+    .message.bot .bubble {
+        background-color: #444;
+        color: white;
+        border-bottom-left-radius: 4px;
+        margin-right: auto;
+    }
+
+
+
+/* Input Bar Container */
+#input-bar {
+    margin: 30px auto 10px;
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 15px;
+}
+
+/* Wrapper */
+.input-wrapper {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.3s ease;
+}
+
+    /* Focus effect */
+    .input-wrapper:focus-within {
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+    }
+
+/* Inner Flex: Input + Icons */
+.input-flex {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+/* Textarea */
+#question {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    background: transparent;
+    resize: none;
+    min-height: 40px;
+    max-height: 120px;
+    color: #333;
+    padding-right: 10px;
+    margin-right: 8px;
+}
+
+/* Buttons */
+#mic-btn,
+#send-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    margin-left: 8px;
+    transition: transform 0.2s ease;
+}
+
+    #mic-btn:hover,
+    #send-btn:hover {
+        transform: scale(1.1);
+    }
+
+/* Mic Icon */
+#mic-btn {
+    width: 28px;
+    height: 28px;
+    background-image: url('https://img.icons8.com/ios-filled/50/b0b0b0/microphone.png');
+    background-size: cover;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+    #mic-btn.recording {
+        background-image: url('https://img.icons8.com/ios-filled/50/fa314a/microphone.png');
+        border-color: red;
+    }
+
+/* Send Icon */
+#send-btn {
+    color: #007bff;
+}
+
+    #send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* Bot actions */
+.bot-actions {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+    .bot-actions button {
+        margin-right: 10px;
+        background: none;
+        border: none;
+        color: #007bff;
+        cursor: pointer;
+    }
+
+        .bot-actions button:hover {
+            text-decoration: underline;
+        }
+
+/* Typing dots */
+.dot {
+    font-size: 20px;
+    padding: 0 2px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #input-bar {
+        padding: 0 10px;
+    }
+
+    .input-wrapper {
+        padding: 10px 12px;
+    }
+
+    #question {
+        font-size: 14px;
+        min-height: 36px;
+    }
+
+    #mic-btn, #send-btn {
+        font-size: 18px;
+        width: 24px;
+        height: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .input-wrapper {
+        flex-direction: row;
+        padding: 8px 10px;
+    }
+
+    #question {
+        font-size: 13px;
+    }
+}
+

@@ -1,0 +1,171 @@
+﻿@model Vision_2025__GigHire_.Models.Freelance_Owner.Payment;
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+<!-- CSRF Hidden Form -->
+<section class="hero section">
+<form id="csrf-form">
+    @Html.AntiForgeryToken()
+</form>
+
+<div class="container my-5">
+    <div class="row align-items-center g-4">
+        <h2 class="mb-4 text-primary fw-bold">Register Payment Account</h2>
+
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4 p-4 bg-light">
+                <div class="mb-3">
+                    <input type="text" id="checkid" class="form-control form-control-lg rounded-3"
+                           placeholder="Enter Developer Account ID (acct_xxx)" />
+                </div>
+                <button id="check-button" class="btn btn-gradient w-100 py-2 rounded-3 fw-bold">
+                    <i class="fas fa-credit-card me-2"></i> Create Account
+                </button>
+            </div>
+            <hr />
+            Stripe Link -> <a href="https://dashboard.stripe.com/test/connect/accounts" target="_blank" class="text-primary">https://dashboard.stripe.com/test/connect/accounts</a>
+        </div>
+
+        <div class="col-lg-6 text-center">
+            <div class="video-wrapper shadow-lg">
+                <video autoplay muted loop playsinline class="tutorial-video">
+                    <source src="~/video/Talentrik - Client - Google Chrome 2025-08-26 20-52-29.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div class="video-overlay">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+            </div>
+            <p class="mt-3 text-muted">Watch this quick tutorial to create your Stripe account.</p>
+        </div>
+
+
+
+    </div>
+
+    <!-- ACCOUNT DETAILS SECTION -->
+    <div class="row mt-4">
+        <div class="col-12">
+            @if (Model == null)
+            {
+                <!-- No Account Found Alert -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white text-center" style="font-weight: bold;">
+                        <i class="bi bi-person-badge me-2"></i> Developer Account Details
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-bordered table-hover mb-0 text-center">
+                            <tbody>
+                                <tr>
+                                    <td><i class="bi bi-hash me-1"></i> Account ID</td>
+                                    <td class="bg-danger text-white">No Account Found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Account Details Table -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white text-center" style="font-weight: bold;">
+                        <i class="bi bi-person-badge me-2"></i> Developer Account Details
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-bordered table-hover mb-0 text-center">
+                            <tbody>
+                                <tr>
+                                    <td><i class="bi bi-hash me-1"></i> Account ID</td>
+                                    <td>@Model.Account_Id</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+
+</div>
+</section>
+<!-- Styles -->
+<style>
+
+    .tutorial-video {
+        width: 100%;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .video-wrapper {
+        position: relative;
+        display: inline-block;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .video-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 4rem;
+        pointer-events: none;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(45deg, #007bff, #00bfff);
+        border: none;
+        color: white;
+        transition: transform 0.2s ease-in-out;
+    }
+</style>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+    document.getElementById("check-button").addEventListener("click", async function () {
+        const checkId = document.getElementById("checkid").value.trim();
+        if (!checkId) {
+            Swal.fire("⚠️ Missing ID", "Please enter a Developer Account ID.", "warning");
+            return;
+        }
+
+        const token = document.querySelector('#csrf-form input[name="__RequestVerificationToken"]').value;
+
+        try {
+            const response = await fetch("/Client/ValidateDeveloperAccount", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": token
+                },
+                body: JSON.stringify({ DeveloperAccountId: checkId })
+            });
+
+            if (!response.ok) throw new Error("HTTP error " + response.status);
+
+            const data = await response.json();
+            if (data.success) {
+                Swal.fire("✅ Success", data.message, "success").then(() => {
+                    location.reload(); // ✅ Page reload after OK
+                });
+            } else {
+                Swal.fire("❌ Error", data.message, "error").then(() => {
+                    location.reload(); // ❌ Error ke baad bhi reload
+                });
+            }
+        } catch (err) {
+            Swal.fire("❌ Server Error", err.message, "error").then(() => {
+                location.reload(); // 🔥 Server error ke baad bhi reload
+            });
+        }
+    });
+</script>

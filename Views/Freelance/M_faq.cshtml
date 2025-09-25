@@ -1,0 +1,86 @@
+﻿@model IEnumerable<Vision_2025__GigHire_.Models.Freelance_Owner.Faq>
+@{
+    Layout = "~/Views/Shared/FreelanceLayout.cshtml";
+    int gigId = ViewBag.GigId ?? 0; // controller se set karenge
+}
+<div class="form-step">
+    <h4 class="mb-4 text-primary">FAQ</h4>
+
+    <form method="post" asp-action="UpdateFaqs" id="faqForm">
+        <input type="hidden" name="GigId" value="@gigId" />
+
+        <div id="faq-container">
+            @if (Model != null && Model.Any())
+            {
+                int index = 0;
+                foreach (var faq in Model)
+                {
+                    <div class="faq-item mb-3 border p-3 rounded">
+                        <div class="mb-2">
+                            <label class="form-label">Question</label>
+                            <input type="text" name="Faq[@index].Questing" class="form-control"
+                                   value="@faq.Questing" placeholder="Enter FAQ question" required />
+                        </div>
+                        <div>
+                            <label class="form-label">Answer</label>
+                            <textarea name="Faq[@index].Answer" class="form-control"
+                                      placeholder="Enter FAQ answer" required>@faq.Answer</textarea>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger mt-2 removeFaqBtn">Remove</button>
+                    </div>
+                    index++;
+                }
+            }
+            else
+            {
+                <div class="faq-item mb-3 border p-3 rounded">
+                    <div class="mb-2">
+                        <label class="form-label">Question</label>
+                        <input type="text" name="Faq[0].Questing" class="form-control" placeholder="Enter FAQ question" required />
+                    </div>
+                    <div>
+                        <label class="form-label">Answer</label>
+                        <textarea name="Faq[0].Answer" class="form-control" placeholder="Enter FAQ answer" required></textarea>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger mt-2 removeFaqBtn">Remove</button>
+                </div>
+            }
+        </div>
+
+        <button type="button" class="btn btn-outline-primary mt-2" id="addFaqBtn">+ Add More FAQ</button>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-success">Save FAQs</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let faqIndex = @Model.Count();
+
+    document.getElementById('addFaqBtn').addEventListener('click', function () {
+        const container = document.getElementById('faq-container');
+        const div = document.createElement('div');
+        div.classList.add('faq-item', 'mb-3', 'border', 'p-3', 'rounded');
+
+        div.innerHTML = `
+                <div class="mb-2">
+                    <label class="form-label">Question</label>
+                    <input type="text" name="Faq[${faqIndex}].Questing" class="form-control" placeholder="Enter FAQ question" required />
+                </div>
+                <div>
+                    <label class="form-label">Answer</label>
+                    <textarea name="Faq[${faqIndex}].Answer" class="form-control" placeholder="Enter FAQ answer" required></textarea>
+                </div>
+                <button type="button" class="btn btn-sm btn-danger mt-2 removeFaqBtn">Remove</button>
+            `;
+        container.appendChild(div);
+
+        faqIndex++;
+    });
+
+    document.getElementById('faq-container').addEventListener('click', function (e) {
+        if (e.target.classList.contains('removeFaqBtn')) {
+            e.target.parentElement.remove();
+        }
+    });
+</script>

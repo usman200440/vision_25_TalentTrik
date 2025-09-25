@@ -1,0 +1,174 @@
+﻿@model IEnumerable<Vision_2025__GigHire_.Models.auth.Register>
+@{
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+
+<style>
+    body {
+        padding: 20px;
+    }
+
+    .dt-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    table.dataTable thead th {
+        background-color: #0d6efd;
+        color: white;
+    }
+
+    table.dataTable tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.1);
+    }
+
+    .dataTables_wrapper .dataTables_filter input,
+    .dataTables_wrapper .dataTables_length select {
+        border: 1px solid #0d6efd;
+        border-radius: 5px;
+        padding: 4px;
+    }
+
+    .dt-button {
+        background-color: white !important;
+        border: none !important;
+        color: grey !important;
+        border-radius: 5px !important;
+        padding: 5px 10px !important;
+    }
+
+        .dt-button:hover {
+            background-color: #0b5ed7 !important;
+            color: white !important;
+        }
+
+    .btn-sm {
+        border-radius: 20px;
+        font-size: 0.8rem;
+        padding: 2px 8px;
+    }
+</style>
+
+<div class="dt-container">
+    <h3 class="mb-3 text-primary">Job Users</h3>
+
+    <table id="example" class="display nowrap table table-striped" style="width:100%">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>username</th>
+                <th>email</th>
+                <th>blocked status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var count = 1;
+            }
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@count</td>
+                    <td>@o.username</td>
+                    <td>@o.email</td>
+                    @if (o.status == "active")
+                    {
+                        <td class="bg-success text-white">active</td>
+                    }
+                    else
+                    {
+                        <td class="bg-danger text-white">Blocked</td>
+                    }
+                    @if (o.status == "active")
+                    {
+                        <td><a asp-action="status_Job" asp-controller="Admin" asp-route-id="@o.Id" class="btn bg-danger text-white">Blocked</a></td>
+                    }
+                    else
+                    {
+                        <td><a asp-action="status_Job" asp-controller="Admin" asp-route-id="@o.Id" class="btn bg-success text-white">Active</a></td>
+                    }
+
+                </tr>
+                count++;
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+
+<!-- Buttons extension -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.colVis.min.js"></script>
+
+<!-- Stripe -->
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+    $(document).ready(function () {
+        // DataTable Initialization
+        var table = $('#example').DataTable({
+            responsive: true,
+            pageLength: 5,
+            lengthMenu: [5, 10, 25, 50],
+            dom: 'Bfrtip',
+            orderCellsTop: true,
+            buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'],
+            initComplete: function () {
+                var api = this.api();
+                api.columns().every(function () {
+                    var that = this;
+                    $('input', this.header()).on('keyup change clear', function () {
+                        if (that.search() !== this.value) {
+                            that.search(this.value).draw();
+                        }
+                    });
+                });
+            }
+        });
+
+        // Stripe Checkout Logic
+        var stripe = Stripe("@ViewBag.PublishableKey");
+
+        $(document).on("click", ".checkout-btn", function () {
+            var devId = $(this).attr("data-dev-id");
+            var payment = Number($(this).attr("data-amount"));
+            payment = Math.floor(payment);
+
+            var actionType = $(this).attr("data-action"); // Accept or Reject
+            var orderid = $(this).attr("data-order");
+            console.log("Dev ID:", devId, "Payment:", payment, "Action:", actionType);
+
+            fetch(`/Admin/CreateCheckoutSession?developerAccountId=${devId}&payment=${payment}&actionType=${actionType}&orderid=${orderid}`, {
+                method: "POST"
+            })
+                .then(response => response.json())
+                .then(session => {
+                    if (session.error) {
+                        alert("❌ " + session.error);
+                    } else {
+                        stripe.redirectToCheckout({ sessionId: session.id });
+                    }
+                });
+        });
+    });
+</script>

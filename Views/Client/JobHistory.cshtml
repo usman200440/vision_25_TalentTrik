@@ -1,0 +1,211 @@
+﻿@using Vision_2025__GigHire_.Models.Job_Owner
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+    var joblist = TempData["job_list"] as List<Job_Applicant> ?? new List<Job_Applicant>();
+    var shortlistjob = TempData["shortlist"] as List<Job_Applicant> ?? new List<Job_Applicant>();
+    var data = 0;
+}
+
+<style>
+    .web-icons {
+        display: flex !important;
+    }
+
+    .mobile-icons {
+        display: none !important;
+    }
+
+    @@media (max-width: 900.98px) {
+        .web-icons {
+            display: none !important;
+        }
+
+        .mobile-icons {
+            margin-top: 15px !important;
+            display: block !important;
+        }
+    }
+</style>
+
+<section class="hero section">
+<main class="container-fluid job-container" style="margin-top:-2% !important">
+    <div class="row">
+        <div class="col-lg-4 mb-5">
+            <div class="card shadow-sm p-3 bg-white">
+                <h6 class="mb-2">Quick Stats</h6>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Total Jobs: <strong>@joblist.Count()</strong></li>
+                    <li class="list-group-item">Shortlisted: <strong>@shortlistjob.Count()</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="jobs-header">
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+                <h3 style="color:black !important">Jobs History</h3>
+                <div class="d-flex justify-content-end gap-2 mb-3">
+                    <button id="tabAll" class="btn btn-primary btn-sm active"><i class="fa fa-list"></i></button>
+                    <button id="tabSaved" class="btn btn-outline-primary btn-sm">Shorlisted</button>
+                </div>
+            </div>
+            <div id="jobContainer">
+                @if (joblist != null && joblist.Any())
+                {
+                    foreach (var jl in joblist)
+                    {
+                        <a asp-action="job_detail" asp-controller="Client" asp-route-id="@jl.Job_Posting.Id">
+                            <div class="job-card"
+                                 style="border: 1px solid #ddd; padding: 12px; margin-bottom: 10px; border-radius: 4px; background: #fff;">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <h6 style="margin: 0 0 4px; font-size: 16px; color: #333;">@jl.Job_Posting.Title - @jl.Job_Posting.JobType</h6>
+                                        <p style="color: #666;" class="job-description">@jl.Job_Posting.Description</p>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #555; margin-top: 6px;">
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-building" style="color: #666;"></i>
+                                                <span style="color: black;">@(jl.Job_Posting.Profile != null ? jl.Job_Posting.Profile.CompanyName : "Unknown Company")</span>
+                                            </div>
+                                            <span>|</span>
+                                            <div style="color: #28a745; font-weight: bold;">
+                                                @jl.Job_Posting.Salary $ / month
+                                            </div>
+                                            <span>|</span>
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-map-marker-alt"></i>
+                                                <span>Address: @jl.Job_Posting.Address, @jl.Job_Posting.City</span>
+                                            </div>
+                                                <span>|</span>
+                                                <div style="color: #28a745; font-weight: bold;">
+                                                    <span class="text-black">Job Type: </span> @jl.Job_Posting.JobType
+                                                </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: space-between; font-size: 13px; color: #555;">
+                                    <div><i class="fa fa-calendar-alt"></i> Applying Date: @jl.Applied_On.ToString("dd MMM yyyy")</div>
+                                        
+                                        @if(jl.Shortlist == "" || jl.Shortlist == "pending")
+                                        {
+                                            <div class="text-info">
+                                                <i class="fa fa-hourglass-half"></i> - Pending
+                                            </div>
+                                        }
+                                        else if (jl.Shortlist == "shortlist")
+                                        {
+                                            <div class="text-success">
+                                                <i class="fa fa-thumbs-up"></i> - Shortlist
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-danger">
+                                                <i class="fa fa-times-circle"></i> - Rejected
+                                            </div>
+                                        }
+
+                                </div>
+
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info text-center job-card" role="alert">
+                        No jobs found.
+                    </div>
+                }
+
+                @if (shortlistjob != null && shortlistjob.Any())
+                {
+                    foreach (var jl in shortlistjob)
+                    {
+                        <a asp-action="job_detail" asp-controller="Client" asp-route-id="@jl.Job_Posting.Id">
+                            <div class="job-card saved"
+                                 style="border: 1px solid #ddd; padding: 12px; margin-bottom: 10px; border-radius: 4px; background: #fff;">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <h6 style="margin: 0 0 4px; font-size: 16px; color: #333;">@jl.Job_Posting.Title - @jl.Job_Posting.JobType</h6>
+                                        <p style="color: #666;" class="job-description">@jl.Job_Posting.Description</p>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #555; margin-top: 6px;">
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-building" style="color: #666;"></i>
+                                                <span style="color: black;">@(jl.Job_Posting.Profile != null ? jl.Job_Posting.Profile.CompanyName : "Unknown Company")</span>
+                                            </div>
+                                            <span>|</span>
+                                            <div style="color: #28a745; font-weight: bold;">
+                                                @jl.Job_Posting.Salary $ / month
+                                            </div>
+                                            <span>|</span>
+                                            <div style="display: flex; align-items: center; gap: 4px;">
+                                                <i class="fa fa-map-marker-alt"></i>
+                                                <span>Address: @jl.Job_Posting.Address, @jl.Job_Posting.City</span>
+                                            </div>
+                                                <span>|</span>
+                                                <div style="color: #28a745; font-weight: bold;">
+                                                    <span class="text-black">Job Type: </span> @jl.Job_Posting.JobType
+                                                </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: space-between; font-size: 13px; color: #555;">
+                                        <div><i class="fa fa-calendar-alt"></i> Applying Date: @jl.Applied_On.ToString("dd MMM yyyy")</div>
+
+                                            <div class="text-success">
+                                                <i class="fa fa-thumbs-up"></i> - Shortlist
+                                            </div>
+
+                                    </div>
+
+
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info text-center job-card saved" role="alert">
+                        No saved jobs found.
+                    </div>
+                }
+            </div>
+
+            <!-- ALL JOBS PAGINATION -->
+            <nav aria-label="All Jobs Pagination" class="mt-4" id="paginationAll">
+                <ul class="pagination justify-content-center" style="margin: 0% auto !important">
+                    <li><a href="#" id="firstPageAll">&laquo;&laquo;</a></li>
+                    <li><a href="#" id="prevPageAll">&laquo;</a></li>
+                    <li><a href="#" id="pageBeforeAll"></a></li>
+                    <li><a href="#" id="currentPageAll" class="active"></a></li>
+                    <li><a href="#" id="pageAfterAll"></a></li>
+                    <li><a href="#" id="nextPageAll">&raquo;</a></li>
+                    <li><a href="#" id="lastPageAll">&raquo;&raquo;</a></li>
+                </ul>
+            </nav>
+
+            <!-- SAVED JOBS PAGINATION -->
+            <nav aria-label="Saved Jobs Pagination" class="mt-4" id="paginationSaved" style="display:none;">
+                <ul class="pagination justify-content-center" style="margin: 0% auto !important">
+                    <li><a href="#" id="firstPageSaved">&laquo;&laquo;</a></li>
+                    <li><a href="#" id="prevPageSaved">&laquo;</a></li>
+                    <li><a href="#" id="pageBeforeSaved"></a></li>
+                    <li><a href="#" id="currentPageSaved" class="active"></a></li>
+                    <li><a href="#" id="pageAfterSaved"></a></li>
+                    <li><a href="#" id="nextPageSaved">&raquo;</a></li>
+                    <li><a href="#" id="lastPageSaved">&raquo;&raquo;</a></li>
+                </ul>
+            </nav>
+        </div>
+
+
+      
+
+    </div>
+</main>
+</section>

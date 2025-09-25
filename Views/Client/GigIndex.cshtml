@@ -1,0 +1,188 @@
+﻿@model List<Vision_2025__GigHire_.Models.Freelance_Owner.Gig>
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+
+    <section class="hero section">
+    <div class="container">
+
+
+
+    <!-- PAGINATED GRID -->
+    <div class="row">
+            <header>
+                <div>
+                    <h1>Gig Cards <span style="font-size:12px;color:#6a88a5">— TalentTrik</span></h1>
+                </div>
+                <div class="flex-between">
+                    <div style="margin-right:12px">Showing <strong id="showingCount">0</strong> cards</div>
+                </div>
+            </header>
+            <br />
+            <section class="col-lg-4 shadow-sm p-4 mt-5 bg-white rounded h-100">
+                <form asp-action="GigIndex" asp-controller="Client" class="d-flex flex-column h-100">
+
+                    <h5 class="mb-3">Filter Gigs</h5>
+
+                    <!-- Owner -->
+                    <div class="mb-3">
+                        <label for="owner" class="form-label">Owner</label>
+                        <input type="text" name="owner" id="owner" class="form-control" placeholder="Enter Owner Name..." />
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select for="category" name="category" id="categorySelect" class="form-control">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <label class="form-label">Price Range ($)</label>
+                    <div class="range-slider mb-2">
+                        <input type="range" name="minimum" id="minRange" min="0" max="10000" value="0" class="form-range">
+                        <input type="range" name="maximum" id="maxRange" min="10" max="10000" value="100" class="form-range">
+                    </div>
+                    <div class="range-values mb-3">
+                        <span id="rangeDisplay">20$ – 120$</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary w-100 mt-auto">
+                        <i class="fas fa-filter"></i> <span class="btn-text">Apply Filter</span>
+                    </button>
+                </form>
+            </section>
+
+    <section class="grid-wrap col-lg-8" aria-label="Cards list">
+            <div class="grid" id="grid">
+                    @if (Model != null && Model.Any())
+                    {
+                @foreach (var gig in Model)
+                {
+                    <div class="card h-100 shadow-sm gig-card">
+                        <div class="card-media">
+                            <div class="images-track">
+                                @foreach (var image in gig.GigImages)
+                                {
+                                    <img src="@Url.Content(image.ImageUrl)" class="card-img-top" alt="Gig Image" />
+                                }
+                            </div>
+                            <button class="img-arrow left" aria-label="prev image">‹</button>
+                            <button class="img-arrow right" aria-label="next image">›</button>
+                        </div>
+
+                        <span class="gig-username mb-0"><span>@gig.User.username</span> - (<span>@gig.Category</span>)</span>
+                        
+                        <div class="card-body d-flex flex-column p-2">
+                            <h6 class="fw-semibold mb-2 gig-title">@gig.Title</h6>
+
+                            <!-- description limited to 5 words -->
+                            <p class="text-muted mb-3 gig-desc">
+                                @{
+                                    var words = gig.Description?.Split(' ');
+                                    if (words != null && words.Length > 4)
+                                    {
+                                        @string.Join(" ", words.Take(4)) <text> ...</text>
+                                    }
+                                    else
+                                    {
+                                        @gig.Description
+                                    }
+                                }
+                            </p>
+                        </div>
+
+                        @if (gig.Packages != null && gig.Packages.Any())
+                        {
+                            <div class="fw-bold text-primary px-2 py-2 text-end gig-price">
+                                From $@gig.Packages.First().Price
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="fw-bold text-muted px-2 py-2 gig-price">
+                                No package
+                            </div>
+                        }
+
+                        <!-- bottom row: button left + price right -->
+                        <div class="d-flex justify-content-between align-items-center border-top gig-footer">
+                            <a asp-action="Gig_detail" asp-controller="Client" asp-route-id="@gig.GigId" class="btn btn-primary rounded-0 border-0 flex-grow-1 text-center visit-btn">
+                                Visit Gig
+                            </a>
+                        </div>
+                    </div>
+
+                        }
+                    }
+                    else
+                    {
+                       
+                                <p style="color:#6c757d;
+                  font-weight:600;
+                  font-size:18px;
+                  background:#f8f9fa;
+                  border:1px solid #dee2e6;
+                  padding:12px 20px;
+                  border-radius:8px;
+                  margin:0 auto;
+width:100% !important">
+                                    🚫 Gigs Not Found
+                                </p>
+                            
+
+                    }
+
+
+            </div>
+
+
+        <!-- pagination controls -->
+        <div class="pagination p21" id="pagination"></div>
+    </section>
+    </div>
+    </section>
+    </div>
+<script>
+    const minSlider = document.getElementById('minRange');
+    const maxSlider = document.getElementById('maxRange');
+    const rangeDisplay = document.getElementById('rangeDisplay');
+    const sliderContainer = document.querySelector('.range-slider');
+
+    function updateRangeStyles() {
+        const min = parseInt(minSlider.value);
+        const max = parseInt(maxSlider.value);
+        const percent1 = (min / parseInt(minSlider.max)) * 100;
+        const percent2 = (max / parseInt(maxSlider.max)) * 100;
+
+        sliderContainer.style.setProperty('--min-percent', `${percent1}%`);
+        sliderContainer.style.setProperty('--max-percent', `${percent2}%`);
+
+        const rangeBar = sliderContainer.querySelector('::after');
+        sliderContainer.style.setProperty('--left', `${percent1}%`);
+        sliderContainer.style.setProperty('--right', `${100 - percent2}%`);
+
+        rangeDisplay.textContent = `${min}$ – ${max}$`;
+    }
+
+    minSlider.addEventListener('input', () => {
+        if (parseInt(minSlider.value) > parseInt(maxSlider.value)) {
+            minSlider.value = maxSlider.value;
+        }
+        updateRangeStyles();
+    });
+
+    maxSlider.addEventListener('input', () => {
+        if (parseInt(maxSlider.value) < parseInt(minSlider.value)) {
+            maxSlider.value = minSlider.value;
+        }
+        updateRangeStyles();
+    });
+
+    // Initial call
+    updateRangeStyles();
+</script>
+<script src="~/client_assets/assets/js/gig.js"></script>

@@ -1,0 +1,73 @@
+﻿@model Vision_2025__GigHire_.Models.auth.Register
+@{
+    Layout = "~/Views/Shared/ClientLayout.cshtml";
+}
+
+<section class="hero section">
+<div class="container">
+    <form class="profile-form" asp-action="profile_setting" asp-controller="Client" enctype="multipart/form-data">
+        <h2 class="mb-4">Profile Settings</h2>
+
+        <div class="row">
+            <!-- LEFT SIDE: FORM (Profile Image, Username, Email) -->
+            <div class="col-md-6">
+                <div class="text-center mb-4">
+                    <div class="profile-uploader">
+                        <img id="profilePic" src="~/auth/uploads/@Model.profile_image" alt="Profile Picture">
+                        <label for="profile_image" class="upload-overlay" style="color:white !important">Change</label>
+                        <input type="file" id="profile_image" name="image" accept="image/*" onchange="previewImageprofile(event)">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" value="@Model.username" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="@Model.email" readonly />
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE: RESUME UPLOAD & PREVIEW -->
+            <div class="col-md-6">
+                <div class="pdf-uploader mb-3 text-center">
+                  
+                    <div id="pdfFileName" class="pdf-file-name mt-2">
+                        @if (!string.IsNullOrEmpty(Model.resume))
+                        {
+                            <i class="fa fa-file-pdf" style="margin-right:5px; color:darkred;"></i>
+                            <a href="@Url.Content("~/auth/uploads/resume/" + Model.resume)" target="_blank" style="text-decoration: none; color: #fff;">
+                                @System.IO.Path.GetFileName(Model.resume)
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Resume Preview -->
+                <div class="resume-preview" id="newResumePreview">
+                    @if (!string.IsNullOrEmpty(Model.resume))
+                    {
+                        <iframe src="@Url.Content("~/auth/uploads/resume/" + Model.resume)"></iframe>
+                    }
+                </div>
+
+                <label for="pdf_upload" class="pdf-label">
+                    @(string.IsNullOrEmpty(Model.resume) ? "Upload Resume (PDF)" : "Change Resume")
+                </label>
+                <input type="file" id="pdf_upload" style="display:none !important" name="resume" accept="application/pdf" onchange="showPDFPreview(event)">
+
+
+            </div>
+        </div>
+
+        <!-- SAVE BUTTON -->
+        <div class="row mt-4">
+            <div class="col text-end">
+                <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+            </div>
+        </div>
+    </form>
+</div>
+</section>

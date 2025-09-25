@@ -1,0 +1,85 @@
+﻿@model List<Vision_2025__GigHire_.Models.Job_Owner.Job_Applicant>
+@{
+    Layout = "~/Views/Shared/JobLayout.cshtml";
+}
+
+<div class="main-content-placeholder">
+    <h2 class="mb-4">Candidates</h2>
+
+    <form asp-action="SendBulkMessage" asp-controller="JobAdmin" method="post">
+        <div class="row g-4 mb-5">
+            @foreach (var c in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="candidate-card text-start d-flex flex-column justify-content-between" style="height: 100%;">
+                        <div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input candidate-checkbox" name="userIds" type="checkbox" value="@c.user.Id" id="chk-@c.user.Id" />
+                                <label class="form-check-label" for="chk-@c.user.Id">Select</label>
+                            </div>
+
+                            <div class="candidate-img-container mb-2">
+                                <span>@(c.user.username.Length >= 2 ? c.user.username.Substring(0, 2).ToUpper() : "NA")</span>
+                            </div>
+
+                            <div class="candidate-name">@c.user.username</div>
+                            <div class="candidate-company">Email: @c.user.email</div>
+                            <hr />
+
+                            <div class="candidate-position">
+                                Portfolio Link <br />
+                                @Html.Raw(string.IsNullOrEmpty(c.Portfolio_Link)
+                                         ? "N/A"
+                                         : $"<a href='{c.Portfolio_Link}' target='_blank'>{c.Portfolio_Link}</a>")
+                            </div>
+                            <hr />
+
+                            <div class="candidate-position">
+                                LinkedIn Link <br />
+                                @Html.Raw(string.IsNullOrEmpty(c.Linkedin_Link)
+                                         ? "N/A"
+                                         : $"<a href='{c.Linkedin_Link}' target='_blank'>{c.Linkedin_Link}</a>")
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(c.ResumePath))
+                        {
+                            <div class="d-flex justify-content-between gap-2 mt-3">
+                                <a href="@Url.Content("~/auth/uploads/resume/" + c.ResumePath)"
+                                   download
+                                   class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                                    <i class="fa fa-file-pdf me-2"></i> Resume
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card p-4 shadow">
+            <h4 class="mb-3">Send Message</h4>
+
+            <textarea class="form-control mb-3" name="message" rows="5" placeholder="Type your message here..."></textarea>
+            <div class="text-end">
+                <button type="submit" class="btn btn-success w-25">Send to Selected Candidates</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .candidate-card.selected {
+        border: 2px solid #0d6efd;
+        box-shadow: 0 0 10px rgba(13, 110, 253, 0.4);
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        $(".candidate-checkbox").on("change", function () {
+            const card = $(this).closest(".candidate-card");
+            $(this).is(":checked") ? card.addClass("selected") : card.removeClass("selected");
+        });
+    });
+</script>

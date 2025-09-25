@@ -1,0 +1,318 @@
+﻿@using Newtonsoft.Json
+@using Vision_2025__GigHire_.Models.auth
+@{
+    var isChatbotPage = ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+    var chatbox = string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "chatbox", StringComparison.OrdinalIgnoreCase);
+    var usersession = Context.Session.GetString("user");
+    var userdata = JsonConvert.DeserializeObject<dynamic>(usersession);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Talentrik - Client</title>
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+
+    <link href="~/client_assets/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+    <link rel="icon" type="image/png" href="~/webImages/icon2.png" />
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Nunito:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="~/client_assets/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/client_assets/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/client_assets/assets/vendor/aos/aos.css" rel="stylesheet">
+    <link href="~/client_assets/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+    <link href="~/client_assets/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+    <!-- Main CSS File -->
+    <link href="~/client_assets/assets/css/main.css" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+</head>
+
+<body class="index-page">
+    @{
+        string message = null;
+        string cssClass = "";
+
+        var successMsg = Context.Request.Cookies["success-msg"];
+        var errorMsg = Context.Request.Cookies["error-msg"];
+        var infoMsg = Context.Request.Cookies["info-msg"];
+
+        if (!string.IsNullOrEmpty(successMsg))
+        {
+            message = successMsg;
+            cssClass = "bg-success";
+        }
+        else if (!string.IsNullOrEmpty(errorMsg))
+        {
+            message = errorMsg;
+            cssClass = "bg-danger";
+        }
+        else if (!string.IsNullOrEmpty(infoMsg))
+        {
+            message = infoMsg;
+            cssClass = "bg-info";
+        }
+
+        if (!string.IsNullOrEmpty(message))
+        {
+            <div id="message" class="fixed-msg @cssClass">
+                <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                @message
+            </div>
+        }
+    }
+    <header id="header" class="header d-flex align-items-center fixed-top">
+        <div class="header-container container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+            <a href="index.html" class="logo d-flex align-items-center me-auto me-xl-0">
+                <!-- <img src="~/client_assets/assets/img/logo.png" alt=""> -->
+                <img src="~/webImages/logo3.png" alt="">
+            </a>
+
+            <nav id="navmenu" class="navmenu">
+                <ul>
+                    <li>
+                        @if (!isChatbotPage)
+                        {
+                            <a asp-action="Index" asp-controller="Client">Home</a>
+                        }
+                        else
+                        {
+                            <a href="#hero" class="active">Home</a>
+                        }
+                    </li>
+
+                    <li>
+                        @if (!isChatbotPage)
+                        {
+                            <a asp-action="Index" asp-controller="Client">About</a>
+                        }
+                        else
+                        {
+                            <a href="#about">About</a>
+                        }
+                    </li>
+
+                    <li>
+                        @if (!isChatbotPage)
+                        {
+                            <a asp-action="Index" asp-controller="Client">Features</a>
+                        }
+                        else
+                        {
+                            <a href="#features">Features</a>
+                        }
+                    </li>
+
+                    <li>
+                        @if (!isChatbotPage)
+                        {
+                            <a asp-action="Index" asp-controller="Client">Our Team</a>
+                        }
+                        else
+                        {
+                            <a href="#testimonials">Our Team</a>
+                        }
+                    </li>
+
+                    <li>
+                        @if (!isChatbotPage)
+                        {
+                            <a asp-action="Index" asp-controller="Client">Faq</a>
+                        }
+                        else
+                        {
+                            <a href="#faq">Faq</a>
+                        }
+                    </li>
+                    <li>
+                        <a asp-action="Job" asp-controller="Client">Job Corner</a>
+                    </li>
+                    <li>
+                        <a asp-action="GigIndex" asp-controller="Client">Gig Corner</a>
+                    </li>
+                    <li>
+                        <a asp-action="Chatbot" asp-controller="Client">ChatBot</a>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#">
+                            <span>
+                                <img src="@Url.Content("~/auth/uploads/" + userdata.ProfileImage + "?v=" + Guid.NewGuid())" alt="Profile" class="avatar-img">
+                                @userdata.Username
+                            </span>
+                            <i class="bi bi-chevron-down toggle-dropdown"></i>
+                        </a>
+                        <ul>
+                            <li><a asp-action="profile_setting" asp-controller="Client">Profile Settings</a></li>
+                            <li><a asp-action="CreateResume" asp-controller="Client">Resume Maker</a></li>
+                            <li><a asp-action="ResumeAnalyzer" asp-controller="Client">Resume Analyzer</a></li>
+                            <li><a asp-action="JobHistory" asp-controller="Client">Job History</a></li>
+                            <li><a asp-action="Payment" asp-controller="Client">Payment Settings</a></li>
+                            <hr />
+                            <li><a asp-action="order_video" asp-controller="Client">Orders Checking</a></li>
+                            <li><a asp-action="Order_status" asp-controller="Client">Orders History</a></li>
+                            <hr />
+                            <li><a asp-action="Logout" asp-controller="Client">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+            </nav>
+
+        </div>
+    </header>
+   
+
+    <main class="main">
+        <div>
+            @RenderBody()
+        </div>
+
+    </main>
+    @if (!chatbox)
+    {
+        <a asp-action="chatbox" asp-controller="Client">
+            <div class="chat-message-toggle">
+                <div class="chat-icon">
+                    <i class="bi bi-chat-dots-fill"></i>
+                </div>
+                <div class="chat-badge" id="unseen-badge">
+                    @await Component.InvokeAsync("UnseenChatCount")
+                </div>
+            </div>
+        </a>
+    }
+
+
+
+    <footer id="footer" class="footer">
+
+        <div class="container footer-top">
+            <div class="row gy-4">
+                <div class="col-lg-4 col-md-6 footer-about">
+                    <a href="index.html" class="logo d-flex align-items-center">
+                        <span class="sitename">Talentrik</span>
+                    </a>
+                    <div class="footer-contact pt-3">
+                        <p>A108 Adam Street</p>
+                        <p>New York, NY 535022</p>
+                        <p class="mt-3"><strong>Phone:</strong> <span>+1 5589 55488 55</span></p>
+                        <p><strong>Email:</strong> <span>usman@example.com</span></p>
+                    </div>
+                    <div class="social-links d-flex mt-4">
+                        <a href=""><i class="bi bi-twitter-x"></i></a>
+                        <a href=""><i class="bi bi-facebook"></i></a>
+                        <a href=""><i class="bi bi-instagram"></i></a>
+                        <a href=""><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-3 footer-links">
+                    <h4>Useful Links</h4>
+                    <ul>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="hero">Home</a></li>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="about">About us</a></li>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="features">Features</a></li>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="testimonials">Our Team</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-3 footer-links">
+                    <h4>Get Started</h4>
+                    <ul>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="hero">Home</a></li>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="about">About us</a></li>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="features">Features</a></li>
+                        <li><a asp-controller="Client" asp-action="Index" asp-fragment="testimonials">Our Team</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-3 footer-links">
+                    <h4>Project Of</h4>
+                    <ul>
+                        <li><p class="m-0 p-0">Mr. Usman</p></li>
+                        <li><p class="m-0 p-0">Miss. Khushnood</p></li>
+                        <li><p class="m-0 p-0">Miss. Aisha</p></li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="container copyright text-center mt-4">
+            <p>© <span>Copyright</span> <strong class="px-1 sitename">Talentrik</strong> <span>All Rights Reserved 2025</span></p>
+            <div class="credits">
+            </div>
+        </div>
+
+    </footer>
+
+    <!-- Scroll Top -->
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        setInterval(function () {
+            $.ajax({
+                url: "/Client/GetUnseenCount",
+                method: "GET",
+                success: function (data) {
+                    $("#unseen-badge").html(data);
+                },
+                error: function (xhr) {
+                    console.error("Error loading unseen count:", xhr.status, xhr.statusText);
+                }
+            });
+        }, 5000);
+    </script>
+
+
+
+    <script>
+        const msg = document.getElementById('message');
+        const closeBtn = document.querySelector('.fixed-msg .close-btn');
+
+        // Fade out manually on close click
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                msg.style.animation = 'slideDownFade 0.5s forwards';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 500);
+            });
+        }
+
+        // Auto hide after 4 seconds
+        if (msg) {
+            setTimeout(() => {
+                msg.style.animation = 'slideDownFade 0.5s forwards';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 500);
+            }, 4000);
+        }
+    </script>
+    <!-- Vendor JS Files -->
+    <script src="~/client_assets/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/client_assets/assets/vendor/php-email-form/validate.js"></script>
+    <script src="~/client_assets/assets/vendor/aos/aos.js"></script>
+    <script src="~/client_assets/assets/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="~/client_assets/assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="~/client_assets/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+
+    <!-- Main JS File -->
+    <script src="~/client_assets/assets/js/main.js"></script>
+
+</body>
+
+</html>

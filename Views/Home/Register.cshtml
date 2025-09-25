@@ -1,0 +1,51 @@
+﻿@model Vision_2025__GigHire_.Models.auth.Register
+
+<div class="form-items" >
+    <h3>Get more things done with Loggin platform.</h3>
+    <br />
+    <div class="page-links">
+        <a asp-action="Login" asp-controller="Home">Login</a>
+        <a asp-action="Register" asp-controller="Home" class="active">Register</a>
+    </div>
+
+    <form asp-action="Register" asp-controller="Home" method="post" enctype="multipart/form-data">
+        <div class="error-box" id="errorBox">
+            <span asp-validation-for="username" class="msg-err"></span>
+            <span asp-validation-for="email" class="msg-err"></span>
+            <span asp-validation-for="password" class="msg-err"></span>
+            <span asp-validation-for="role_id" class="msg-err"></span>
+        </div>
+
+        <label>Profile Image</label>
+        <div class="profile-preview-wrapper" id="previewWrapper">
+            <img src="" class="profile-preview" id="previewImage" />
+        </div><br />
+        <input type="file" name="profileImageFile" accept="image/*" class="form-control" onchange="previewProfile(this)" />
+
+        <input class="form-control" asp-for="username" placeholder="Full Name" required />
+
+        <input class="form-control" asp-for="email" placeholder="E-mail Address" required />
+
+        <div class="password-wrapper">
+            <input class="form-control" asp-for="password" placeholder="Password" type="password" id="passwordField" required />
+            <i class="fa fa-lock" id="togglePassword" onclick="togglePassword()" title="Show/Hide Password"></i>
+        </div>
+
+
+        <select class="form-control mt-3" asp-for="role_id" required>
+            <option value="" selected disabled hidden>-- Join As --</option>
+            <option value="4">Join as a Client</option>
+            <option value="3">Join as a Job Owner</option>
+            <option value="2">Join as a Freelancer</option>
+        </select>
+       
+        <br />
+        
+
+       
+
+        <div class="form-button mt-3">
+            <button id="submit" type="submit" class="ibtn">Register</button>
+        </div>
+    </form>
+</div>
